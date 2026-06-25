@@ -1,4 +1,4 @@
-import { PATIENTS, PRIORITY_LABELS, INFO_CARDS, INSPECT_IDS, REPORT_VIDEO, scoreRanking, byId } from './data.js';
+import { PATIENTS, PRIORITY_LABELS, INSPECT_IDS, scoreRanking, byId, hazardsFor } from './data.js';
 
 const root = document.getElementById('app');
 const modalHost = document.getElementById('modal');
@@ -9,6 +9,22 @@ let state = {
   connected: false,
   message: 'Connecting to control server...',
 };
+
+// Inspect-mode team findings: free text the facilitator types per patient as the group identifies
+// what's out of place. Kept on the tablet only (a discussion aid — not synced, not scored) and read
+// by uncontrolled inputs, so typing saves without a re-render that would drop the cursor.
+const FINDINGS_KEY = 'nursing.inspect.findings';
+function loadFindings() {
+  try { return JSON.parse(localStorage.getItem(FINDINGS_KEY)) || {}; } catch { return {}; }
+}
+let findings = loadFindings();
+const findingFor = (pid, idx) => findings[pid]?.[idx] || '';
+function saveFinding(pid, idx, value) {
+  const pair = [findingFor(pid, 0), findingFor(pid, 1)];
+  pair[idx] = value;
+  findings = { ...findings, [pid]: pair };
+  try { localStorage.setItem(FINDINGS_KEY, JSON.stringify(findings)); } catch { /* storage disabled/full */ }
+}
 
 function set(patch) {
   state = { ...state, ...patch };
@@ -27,6 +43,7 @@ function normalizeLive(live) {
     pending: live?.pending || null,
     pass: Number(live?.pass) === 2 ? 2 : 1,
     revealed: live?.revealed === true,
+    clip: live?.clip || null,
     inspect: live?.inspect || null,
     zoom: Number(live?.zoom) || 1,
     head: {
@@ -151,6 +168,34 @@ function controlView() {
   );
 }
 
+// Free-text "what did your team find?" for the patient on the cylinder. Two blanks (each bedside
+// has exactly two items out of place). Instead of revealing the answer here (it lives on the Review
+// tab), the facilitator plays that patient's review clip on the Igloo to check as a group.
+function findingsPanel(pid) {
+  const p = byId(pid);
+  const playing = state.live.clip === pid;
+  const blank = (idx) => h('label', { class: 'finding-blank' },
+    h('span', { class: 'finding-num' }, `Item ${idx + 1}`),
+    h('input', {
+      type: 'text',
+      value: findingFor(pid, idx),
+      placeholder: 'What did your team spot?',
+      oninput: (event) => saveFinding(pid, idx, event.target.value),
+    }),
+  );
+  return h('section', { class: 'findings' },
+    h('div', { class: 'findings-head' },
+      h('strong', {}, `What did your team find at ${p.name}’s bedside?`),
+      h('button', {
+        class: `btn${playing ? ' danger' : ' primary'}`,
+        onclick: () => sendCommand(playing ? { type: 'clip' } : { type: 'clip', patient: pid }),
+      }, playing ? '⏹ Stop review video' : '▶ Play review on Igloo'),
+    ),
+    h('p', { class: 'pending' }, 'Two things are out of place. Discuss as a team and type what you spotted, then play the review on the Igloo to check.'),
+    h('div', { class: 'finding-blanks' }, blank(0), blank(1)),
+  );
+}
+
 function inspectView() {
   const live = state.live;
   const current = live.sceneId === 'inspect' ? live.inspect : null;
@@ -163,6 +208,7 @@ function inspectView() {
       current ? h('button', { class: 'btn', onclick: () => sendCommand({ type: 'room' }) }, 'Back to room') : null,
     ),
     h('p', { class: 'pending' }, 'Switch the cylinder to a patient’s close-up view; the group looks around to spot what’s unsafe or out of place.'),
+    current ? findingsPanel(current) : null,
     current ? h('section', { class: 'actions' },
       h('div', { class: 'pending' }, `🔍 Magnifier: ${live.zoom.toFixed(1)}× — aim by dragging the operator preview`),
       h('button', { class: 'btn', disabled: live.zoom <= ZOOM_MIN ? 'disabled' : null, onclick: () => sendCommand({ type: 'zoom', level: clampZoom(live.zoom - ZOOM_STEP) }) }, '− Zoom out'),
@@ -209,28 +255,25 @@ function headControls(head) {
   );
 }
 
+// The safety items grouped under the patient each belongs to (the two out-of-place things at that
+// bedside), so the cohort reviews them per patient rather than as a flat list of ten cards.
 function reviewView() {
-  return h('main', { class: 'view' },
-    h('h2', {}, 'Patients'),
-    h('div', { class: 'review-grid patients' }, PATIENTS.map((p) => h('article', { class: 'card patient' },
-      h('div', { class: 'pid' }, p.id),
-      h('div', {}, h('strong', {}, p.name), h('span', {}, p.condition)),
-    ))),
-    h('h2', {}, 'Clinical Info Cards'),
-    h('div', { class: 'review-grid infos' }, INFO_CARDS.map((card) => h('button', {
-      class: 'card info',
-      onclick: () => openImage(card),
-    },
-      h('img', { src: encodeURI(card.image), alt: card.label, loading: 'lazy' }),
-      h('span', {}, card.label),
-    ))),
-    REPORT_VIDEO ? h('video', {
-      class: 'report',
-      src: encodeURI(REPORT_VIDEO),
-      controls: 'controls',
-      playsinline: 'playsinline',
-      preload: 'metadata',
-    }) : null,
+  return h('main', { class: 'view review-by-patient' },
+    h('h2', {}, 'Safety items by patient'),
+    h('p', { class: 'pending' }, 'The two items out of place at each bedside. Tap any card to enlarge.'),
+    PATIENTS.map((p) => h('section', { class: 'review-patient' },
+      h('header', { class: 'review-patient-head' },
+        h('div', { class: 'pid' }, p.id),
+        h('div', {}, h('strong', {}, p.name), h('span', { class: 'cond' }, p.condition)),
+      ),
+      h('div', { class: 'review-grid infos' }, hazardsFor(p.id).map((card) => h('button', {
+        class: 'card info',
+        onclick: () => openImage(card),
+      },
+        h('img', { src: encodeURI(card.image), alt: card.label, loading: 'lazy' }),
+        h('span', {}, card.label),
+      ))),
+    )),
   );
 }
 

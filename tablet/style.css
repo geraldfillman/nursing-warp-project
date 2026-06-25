@@ -201,6 +201,72 @@ h1, h2 { margin: 0 0 14px; }
 }
 .modal.image img { width: 100%; border-radius: 6px; }
 
+/* Inspect-tab team findings: free-text fill-in with a self-check reveal. */
+.findings {
+  margin: 4px 0 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.findings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+}
+.finding-blanks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+.finding-blank { display: flex; flex-direction: column; gap: 6px; }
+.finding-num { font-weight: 700; color: var(--muted); }
+.finding-blank input {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--bg);
+  color: var(--ink);
+}
+.finding-blank input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+.finding-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.finding-answers-label { font-weight: 800; color: var(--green); }
+.chip {
+  min-height: 40px;
+  border: 1px solid #9ed7bf;
+  border-radius: 999px;
+  background: #eaf8f2;
+  color: var(--green);
+  font-weight: 700;
+  padding: 8px 14px;
+}
+
+/* Review tab grouped by patient. */
+.review-patient {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.review-patient-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.review-patient-head .cond { display: block; color: var(--muted); }
+.review-patient .review-grid { margin-bottom: 0; }
+
 /* True-perspective head-position controls (stacked sliders, full width). */
 .head-controls {
   flex-direction: column;
@@ -227,4 +293,6 @@ h1, h2 { margin: 0 0 14px; }
   nav, .slots, .patient-grid { grid-template-columns: 1fr; }
   nav { display: grid; grid-template-columns: repeat(3, 1fr); }
   .patient-grid { display: grid; }
+  .finding-blanks { grid-template-columns: 1fr; }
+  .findings-head { flex-direction: column; align-items: stretch; }
 }

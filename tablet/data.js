@@ -36,6 +36,23 @@ export const INFO_CARDS = [
   { id: 'foley', label: 'Foley Catheter', image: 'images/Foley Info.jpg' },
 ];
 
+// The two out-of-place / unsafe items at each patient's bedside, as INFO_CARDS ids. Drives the
+// Inspect-tab fill-in self-check and the Review tab's by-patient grouping. Source:
+// docs/source-outline.txt (Environmental & Safety Risk Identification). Guarded by hazards.test.mjs.
+export const PATIENT_HAZARDS = {
+  A: ['bedPan', 'callBell'],
+  B: ['medication', 'foodCommode'],
+  C: ['sideRail', 'tourniquet'],
+  D: ['vitalSigns', 'nasalCannula'],
+  E: ['bedHigh', 'foley'],
+};
+
+// The INFO_CARD objects for a patient's two safety items, in order. Unknown patient -> [].
+export function hazardsFor(patientId) {
+  const ids = PATIENT_HAZARDS[patientId] || [];
+  return ids.map((id) => INFO_CARDS.find((c) => c.id === id)).filter(Boolean);
+}
+
 // Optional: the shift-report video (web proxy). It is a 360° equirectangular clip, so it looks
 // distorted on a flat screen — the value here is the spoken report. Set to '' to hide it.
 export const REPORT_VIDEO = 'video/web/Report_ToStudents_1.mp4';

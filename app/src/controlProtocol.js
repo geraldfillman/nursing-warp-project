@@ -40,6 +40,12 @@ export function normalizeCommand(command) {
     return { type: 'inspect', patient: command.patient };
   }
   if (command.type === 'room') return { type: 'room' };
+  if (command.type === 'clip') {
+    // Play a patient's review clip on the cylinder, or stop it when no patient is given.
+    if (command.patient == null) return { type: 'clip', patient: null };
+    assertPatient(command.patient);
+    return { type: 'clip', patient: command.patient };
+  }
   if (command.type === 'zoom') {
     if (command.level == null) throw new Error('level is required for zoom');
     return { type: 'zoom', level: clampZoom(command.level) };
@@ -56,6 +62,7 @@ export function commandToAction(command) {
   if (normalized.type === 'select' || normalized.type === 'inspect') {
     return { type: normalized.type, patient: normalized.patient };
   }
+  if (normalized.type === 'clip') return { type: 'clip', patient: normalized.patient };
   if (normalized.type === 'zoom') return { type: 'zoom', level: normalized.level };
   if (normalized.type === 'head') {
     return { type: 'head', x: normalized.x, y: normalized.y, z: normalized.z };
@@ -91,8 +98,14 @@ export function normalizeState(state) {
   if (inspect) assertPatient(inspect);
   if (state.sceneId === 'inspect' && !inspect) throw new Error('inspect scene requires a patient');
 
+  // The patient whose review clip is playing as a 2D overlay on the cylinder, or null. Omitted
+  // when none so the default state shape is unchanged across the wire.
+  const clip = state.clip || null;
+  if (clip) assertPatient(clip);
+
   const normalized = { sceneId: state.sceneId, picks, pending };
   if (inspect) normalized.inspect = inspect;
+  if (clip) normalized.clip = clip;
 
   // Which prioritization pass this is: 1 = baseline (unscored), 2 = scored. Omitted when 1
   // (the default) so the baseline state shape is unchanged across the wire, like inspect/zoom.

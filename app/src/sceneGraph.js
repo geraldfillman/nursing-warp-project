@@ -47,6 +47,23 @@ export const INSPECT_VIDEOS = Object.freeze({
 });
 export const INSPECT_PATIENT_IDS = Object.freeze(['A', 'B', 'C', 'D', 'E']);
 
+// Per-patient review/answer clips, played as a 2D YouTube overlay on the cylinder when the
+// facilitator taps "Play review on Igloo" during inspection (see controlProtocol `clip` command +
+// the overlay in main.js). YouTube can't texture the 360 sphere, so these are a flat iframe layer.
+// NOTE: requires internet on the cylinder PC, and embedding must be enabled on each video.
+export const INFO_VIDEO_IDS = Object.freeze({
+  A: 'ipO3U61hang',
+  B: 'Li2qtU0DQ7Y',
+  C: 'YlpS3ui62RM',
+  D: 'zfWz54T-Cq4',
+  E: 'Xdrs6ohVNso',
+});
+
+export function infoVideoEmbedUrl(patientId) {
+  const id = INFO_VIDEO_IDS[patientId];
+  return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1` : null;
+}
+
 // --- Scenes ----------------------------------------------------------------------------
 // The interactive challenge (run twice — baseline then scored, see challengeFlow.js), the
 // review interlude between the two passes, the score reveal, and the bedside inspect mode.
