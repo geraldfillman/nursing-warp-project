@@ -295,7 +295,7 @@ function activate(action) {
       setState({ sceneId: 'challenge', ranking: createRanking(), pending: null, pass: 1, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
     case 'inspect':                                              // enter bedside view; keep ranking
-      if (!INSPECT_VIDEOS[action.patient]) break;                // no bedside video (e.g. Patient C)
+      if (!INSPECT_VIDEOS[action.patient]) break;                // guard: patient with no bedside proxy
       // Each bedside starts at the default eye — moving to/between patients re-centres the head.
       setState({ ...state, sceneId: 'inspect', inspect: action.patient, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;

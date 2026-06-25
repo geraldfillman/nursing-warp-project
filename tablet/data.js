@@ -18,9 +18,9 @@ export const CORRECT_ORDER = ['E', 'C', 'D', 'B', 'A'];
 
 export const PRIORITY_LABELS = ['1st (highest acuity)', '2nd', '3rd', '4th', '5th (lowest)'];
 
-// Patients with a close-up 360 bedside video for the Inspection mode. C has no bedside
-// capture, so it is intentionally excluded. Keep in sync with app/src/sceneGraph.js → INSPECT_VIDEOS.
-export const INSPECT_IDS = ['A', 'B', 'D', 'E'];
+// Patients with a close-up 360 bedside video for the Inspection mode. All five are inspectable.
+// Keep in sync with app/src/sceneGraph.js → INSPECT_VIDEOS / INSPECT_PATIENT_IDS.
+export const INSPECT_IDS = ['A', 'B', 'C', 'D', 'E'];
 
 // The 10 clinical reference cards (tap to view the full image).
 export const INFO_CARDS = [

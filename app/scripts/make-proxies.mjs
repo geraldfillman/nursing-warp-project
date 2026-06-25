@@ -20,11 +20,12 @@ const JOBS = [
   { key: 'room', src: 'video/Room Static 30s.mov', out: 'Room_Static_30s.mp4', height: 1920, crf: 28, preset: 'veryfast' },
   { key: 'roomHigh', src: 'video/Room Static 30s.mov', out: 'Room_Static_30s_high.mp4', height: 4096, crf: 20, preset: 'slow' },
   { key: 'report', src: 'video/Report_ToStudents_1.mp4', out: 'Report_ToStudents_1.mp4' },
-  // Bedside Inspection proxies. A and B already have individual MP4 sources; D and E come from
-  // their own .mov captures (their CtoE MP4s are byte-duplicates). Patient C has no bedside
-  // capture, so there is no inspection proxy for C.
+  // Bedside Inspection proxies — one per patient. A and B have individual MP4 sources; C, D and E
+  // come from their own .mov captures (the combined CtoE MP4s are byte-duplicates and unused).
+  // Patient C uses the "Bright" capture (the only distinct C bedside source).
   { key: 'patientA', src: 'video/Patient_A_Static.mp4', out: 'Patient_A_Static.mp4', height: 1920, crf: 24 },
   { key: 'patientB', src: 'video/Patient_B_Static.mp4', out: 'Patient_B_Static.mp4', height: 1920, crf: 24 },
+  { key: 'patientC', src: 'video/Patient C Static Bright.mov', out: 'Patient_C_Static.mp4', height: 1920, crf: 24 },
   { key: 'patientD', src: 'video/Patient D Static.mov', out: 'Patient_D_Static.mp4', height: 1920, crf: 24 },
   { key: 'patientE', src: 'video/Patient E Static.mov', out: 'Patient_E_Static.mp4', height: 1920, crf: 24 },
   { key: 'credits', src: 'video/Credits.mp4', out: 'Credits.mp4' },

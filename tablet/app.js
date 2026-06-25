@@ -162,7 +162,7 @@ function inspectView() {
       ),
       current ? h('button', { class: 'btn', onclick: () => sendCommand({ type: 'room' }) }, 'Back to room') : null,
     ),
-    h('p', { class: 'pending' }, 'Switch the cylinder to a patient’s close-up view; the group looks around to spot what’s unsafe or out of place. (Patient C has no bedside view.)'),
+    h('p', { class: 'pending' }, 'Switch the cylinder to a patient’s close-up view; the group looks around to spot what’s unsafe or out of place.'),
     current ? h('section', { class: 'actions' },
       h('div', { class: 'pending' }, `🔍 Magnifier: ${live.zoom.toFixed(1)}× — aim by dragging the operator preview`),
       h('button', { class: 'btn', disabled: live.zoom <= ZOOM_MIN ? 'disabled' : null, onclick: () => sendCommand({ type: 'zoom', level: clampZoom(live.zoom - ZOOM_STEP) }) }, '− Zoom out'),

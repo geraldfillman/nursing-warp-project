@@ -36,15 +36,16 @@ export const VIDEOS = Object.freeze({
   room: VW + 'Room_Static_30s_high.mp4',
 });
 
-// Per-patient close-up 360 bedside videos for the free-look Inspection mode. Patient C has no
-// dedicated bedside capture, so it is intentionally absent (only A, B, D, E are inspectable).
+// Per-patient close-up 360 bedside videos for the free-look Inspection mode. All five patients
+// are inspectable; C uses its "Bright" capture (see make-proxies.mjs + ADR 0005).
 export const INSPECT_VIDEOS = Object.freeze({
   A: VW + 'Patient_A_Static.mp4',
   B: VW + 'Patient_B_Static.mp4',
+  C: VW + 'Patient_C_Static.mp4',
   D: VW + 'Patient_D_Static.mp4',
   E: VW + 'Patient_E_Static.mp4',
 });
-export const INSPECT_PATIENT_IDS = Object.freeze(['A', 'B', 'D', 'E']);
+export const INSPECT_PATIENT_IDS = Object.freeze(['A', 'B', 'C', 'D', 'E']);
 
 // --- Scenes ----------------------------------------------------------------------------
 // The interactive challenge (run twice — baseline then scored, see challengeFlow.js), the
