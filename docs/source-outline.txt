@@ -1,0 +1,65 @@
+﻿Here is the updated outline for the Igloo Clinical Safety & Prioritization Challenge, complete with media placeholders and operational notes for each scene to help guide the asset collection and development process.
+I. Orientation & Briefing
+Opening Scene (92)
+Opening_Loop_Scene.mp4 : Introductory 360° video, title graphic, or splash screen welcoming trainees to the simulation.
+Notes: Initiates the experience and establishes the tone.
+Report to Students (3)
+Report_ToStudents_1.mp4 : Video/Audio of a charge nurse, physician, or instructor delivering the handoff report.
+Notes: Provides the foundational clinical briefing. Crucial for handing off the scenario context and baseline patient stats to the trainees.
+II. Patient Observation & Assessment
+Main Navigation Hub (61 - "See Patients Again or Quiz")
+Room Static 30s.mov
+Individual Patient Deep Dives
+Click on any patient hotspot around the room to see a closer view. Once you're ready click "Start the Challenge". 
+Patient A (63) & Patient A Info (10)
+Patient_A_Static.mp4 : Close-up 360° view of Patient A
+Patient B (64) 
+Patient_B_Static.mp4 : Close-up 360° view of Patient B
+Patient C (65) 
+Patient_C_Static: Close-up 360° view of Patient C 
+Patient D (66) 
+Patient_D_Static : Close-up 360° view of Patient D 
+Patient E (67) 
+Patient_E_Static : Close-up 360° view of Patient E
+Notes: Pause to communicate and collaborate. Once you have come to a consensus (majority rule), give your priority list to the facilitator. The facilitator will click Start the Challenge to enter your choices. 
+Challenge 1
+Notes:You will be choosing patients priority from 1-5 with 1 being highest priority and 5 being lowest. 
+Patient A Info.mov 
+Patient B Info Cropped.mov 
+Patient C Info.mov 
+Patient D Info Curtain Edit.mov 
+Patient E VS & NC .MOV.mov 
+Environmental & Safety Risk Identification Review (Media Panels)
+Room Static 30s.mov: 2D pop-up images, tooltip overlays, or short video loops for the following hazards/items:
+Patient A: Bed Pan and Call Bell
+Patient B: Medication and Food on Commode
+Patient C: Side Rail Down and Tourniquet 
+Patient D: Vital Signs and Nasal Cannula
+Patient E: Bed too High and Foley Catheter
+Notes: These panels should be discoverable via hotspots in the main hub or patient scenes to test the trainees' environmental awareness.
+III. The Prioritization Challenge 2 (Assessment Phase)
+Consensus & Facilitator Trigger (95)
+Room Static 30s.mov: Static holding graphic or subtle looping background 
+Notes:Now that you have some more information about safety risks and your patient's conditions, you're ready to take the Priority Challenge again. Take a moment to communicate and collaborate with your peers. When ready, please give your list to the facilitator, they will click Priority Challenge. This Challenge will be scored. 
+Sequential Ranking (96 - 100)
+Notes: The flow forces trainees to rank the patients linearly from highest to lowest acuity (1st Priority through 5th Priority).
+IV. Review & Debrief
+Review Before Answers (101)
+Room Static 30s.mov : Text-based summary screen.
+Notes: A holding screen allowing the cohort to review their locked-in priority list before the final reveal.
+Correct Order Reveal (46)
+Room Static 30s.mov : Infographic or text screen displaying the final answer key.
+Notes: The simulation displays the recommended clinical prioritization and diagnoses:
+Patient E: Pneumonia (Priority 1)
+Patient C: Hip Fracture, Blood Clot (Priority 2)
+Patient D: Hysterectomy, Fibroids (Priority 3)
+Patient B: GI Bleed, Ulcer (Priority 4)
+Patient A: Back Surgery (Priority 5)
+Conclusion & Evaluation
+Thank You (44)
+Room Static 30s.mov : Outro graphic/text thanking the participants.
+Notes: A final pause for in-room debriefing. Instructs trainees to keep answers confidential for future cohorts.
+QR Code (89) & End
+Credits.mp4 : Scannable QR Code image linked to the survey.
+Notes: Trainees scan the code using their mobile devices to complete their evaluation of the simulation experience. Ends the scenario.
+

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Nursing Prioritization — Immersive Simulation</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, Arial, sans-serif; }
+    #view { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+    /* Operator control bar — hidden on the cylinder window (?igloo=1) for a clean image.
+       Press "O" to toggle it on/off in any window. */
+    #ops {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      padding: 10px 14px; background: rgba(8, 16, 28, 0.86);
+      border-top: 2px solid #ffd23f; backdrop-filter: blur(4px);
+    }
+    #ops .ops-title { font-weight: 700; color: #ffd23f; margin-right: 6px; }
+    #ops button, #ops select {
+      font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px;
+      border: 1px solid #2b4a6b; background: #14283f; color: #eaf2ff; cursor: pointer;
+    }
+    #ops button.primary { background: #1f6feb; border-color: #1f6feb; font-weight: 700; }
+    #ops button:hover, #ops select:hover { filter: brightness(1.15); }
+    #hint { position: fixed; top: 8px; right: 10px; z-index: 10; color: #9fb3cc; font-size: 12px; opacity: 0.7; }
+    #debug-readout {
+      position: fixed; left: 10px; top: 10px; z-index: 11; display: none;
+      padding: 8px 10px; border: 1px solid #ffd23f; background: rgba(0,0,0,0.7);
+      color: #ffd23f; font-size: 12px; line-height: 1.4; white-space: pre;
+    }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="ops"></div>
+  <div id="debug-readout"></div>
+  <div id="hint">drag to look · click hotspots · press “O” for controls</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

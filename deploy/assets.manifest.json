@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "assets": {
+    "video/web/Room_Static_30s_high.mp4": {
+      "sha256": "dc1976b7a60de590a0873efccf935fb68349d904ad82088dea47a49000c48675",
+      "bytes": 169640017
+    },
+    "app/vendor/three.module.js": {
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+      "bytes": 670681
+    },
+    "app/index.html": {
+      "sha256": "688ea2929dd160456911c6325ba843abb52bcec5004b015ffbfb82bcd15d45d7",
+      "bytes": 2102
+    },
+    "app/src/main.js": {
+      "sha256": "55646cfe22aeb47ecbf7ca1ae16dccadf945a959b5df6b17a9bb1366cbac5849",
+      "bytes": 15149
+    },
+    "app/server.mjs": {
+      "sha256": "fcabf762b58ff27e59a6114a9e930ca784afb32e1422e737da496c898444c1ad",
+      "bytes": 742
+    },
+    "tablet/index.html": {
+      "sha256": "1327a6d75ce226454a222d0f8d9679a5bcfed7177ea87bf97fc5b6d5d41559e6",
+      "bytes": 380
+    },
+    "tablet/app.js": {
+      "sha256": "dd8613369166a93e070acd0942d1ea4224f405539bb37a3cbf7c56e9247785ee",
+      "bytes": 7723
+    },
+    "tablet/data.js": {
+      "sha256": "fbcec4691fe01c0cf87980e3ef4d52b61960a69d152461fd68c9f15a1ac70886",
+      "bytes": 2484
+    }
+  }
+}
