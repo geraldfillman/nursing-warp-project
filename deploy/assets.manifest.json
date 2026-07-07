@@ -14,8 +14,12 @@
       "bytes": 2102
     },
     "app/src/main.js": {
-      "sha256": "55646cfe22aeb47ecbf7ca1ae16dccadf945a959b5df6b17a9bb1366cbac5849",
-      "bytes": 15149
+      "sha256": "d6e0c2a4918239325719352a719f4af09c07891a183320b8a3c6223d297ba59c",
+      "bytes": 25288
+    },
+    "scenario/nursing-prioritization.js": {
+      "sha256": "09583529ed68a2bb0fce865150800acb2f9e64269fec6cbfb0a264bf45b6a09f",
+      "bytes": 2681
     },
     "app/server.mjs": {
       "sha256": "fcabf762b58ff27e59a6114a9e930ca784afb32e1422e737da496c898444c1ad",
@@ -25,13 +29,17 @@
       "sha256": "1327a6d75ce226454a222d0f8d9679a5bcfed7177ea87bf97fc5b6d5d41559e6",
       "bytes": 380
     },
+    "tablet/scenario.js": {
+      "sha256": "3c7bc12a65cde39428e3c3b4d9659c984e0fb30d2c9d4ba870216d1820b31452",
+      "bytes": 2858
+    },
     "tablet/app.js": {
-      "sha256": "dd8613369166a93e070acd0942d1ea4224f405539bb37a3cbf7c56e9247785ee",
-      "bytes": 7723
+      "sha256": "21e576c0892c9aedb97c4447161374aec1107de09af358b3c800da79e9f978db",
+      "bytes": 15468
     },
     "tablet/data.js": {
-      "sha256": "fbcec4691fe01c0cf87980e3ef4d52b61960a69d152461fd68c9f15a1ac70886",
-      "bytes": 2484
+      "sha256": "54c4be2bcb75552a4da9a8cf09ccdc61acdd959df9e20b59d0b1acce47b25896",
+      "bytes": 2420
     }
   }
 }

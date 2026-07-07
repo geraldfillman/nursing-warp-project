@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "sync:scenario": "node ../scripts/sync-tablet-scenario.mjs",
     "start": "node server.mjs",
     "test": "node --test"
   },

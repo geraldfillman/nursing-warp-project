@@ -1,23 +1,23 @@
-# The Tablet dashboard is intentionally self-contained (content duplicated)
+# The Tablet dashboard keeps a portable Scenario copy
 
-**Context.** The answer key, patient list, and scoring function exist in the cylinder app
-(`app/src/sceneGraph.js`, `quiz.js`) and are *duplicated* in `tablet/data.js`. The obvious
-instinct is to extract one shared module both import.
+**Context.** The Tablet needs Patient, Answer Key, Inspection mode, and safety-item content, but it
+also needs to remain easy to copy as a standalone folder for facilitator devices. A runtime import
+from the cylinder app would make the Tablet less portable.
 
-**Decision.** Keep the duplication. The `tablet/` folder is deliberately standalone so it
-can be copied and hosted anywhere (a spare tablet, a phone, a different static host)
-without dragging in the `app/` source. Portability is valued over DRY here.
+**Decision.** Keep `tablet/` self-contained, but do not hand-maintain duplicate clinical facts. The
+authoritative Scenario lives in `scenario/nursing-prioritization.js`; `tablet/scenario.js` is a
+generated local copy produced by `cd app && npm run sync:scenario`. `tablet/data.js` adapts that
+local copy for the dashboard.
 
-**Why.** The tablet is the facilitator's control surface; being able to drop it onto any
-device with a browser and a LAN route to the server is worth more than removing a few
-duplicated constants.
+**Why.**
+- The Tablet stays portable: copying `tablet/` still brings the data it needs.
+- Clinical facts have one edit point, reducing drift risk around the Answer Key and safety items.
+- The generated copy is easy to verify in tests and easy to regenerate before packaging.
 
 **Consequences.**
-- The two copies of the answer key MUST stay identical, or the cylinder score screen and
-  the tablet Result tab will disagree mid-class.
-- **Guard — DONE (2026-06-24):** `app/tests/contentConsistency.test.mjs` asserts
-  `tablet/data.js` `CORRECT_ORDER` + patient conditions match `app/src/sceneGraph.js` (and
-  that the app's `CORRECT_ORDER` agrees with each patient's `correctPriority`). Drift now
-  fails the test suite instead of surfacing live.
-- A future dev will likely try to "fix" this duplication — this ADR is the answer to
-  "why isn't this shared?"
+- Scenario edits start in `scenario/nursing-prioritization.js`, then regenerate
+  `tablet/scenario.js`.
+- `app/tests/scenarioContent.test.mjs` asserts the generated Tablet copy matches the authoritative
+  Scenario.
+- `app/tests/contentConsistency.test.mjs` still guards the app and Tablet adapter outputs so the
+  cylinder score screen and Tablet Result tab cannot drift silently.

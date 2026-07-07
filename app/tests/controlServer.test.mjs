@@ -70,3 +70,34 @@ test('stores latest scenario state for reconnecting tablet clients', async () =>
     await close();
   }
 });
+
+test('diagnostics reports state, SSE clients, and manifest readiness', async () => {
+  const server = createControlServer({ rootDir: new URL('../..', import.meta.url) });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    await fetch(`${baseUrl}/state`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ sceneId: 'review', picks: ['E', 'C', 'D', 'B', 'A'], pass: 1 }),
+    });
+
+    const response = await fetch(`${baseUrl}/diagnostics`);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+
+    assert.equal(body.ok, true);
+    assert.deepEqual(body.state, { sceneId: 'review', picks: ['E', 'C', 'D', 'B', 'A'], pending: null });
+    assert.equal(body.sseClients, 0);
+    assert.equal(body.manifest.present, true);
+    assert.ok(body.manifest.assetCount >= 8);
+    assert.deepEqual(body.manifest.missing, []);
+    assert.ok(body.urls.cylinder.includes('/app/index.html?igloo=1'));
+    assert.ok(body.urls.tablet.endsWith('/tablet/'));
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

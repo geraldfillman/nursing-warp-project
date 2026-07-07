@@ -84,26 +84,17 @@ test('round-trips the challenge pass, omitting it on the baseline (default 1)', 
   assert.equal('pass' in normalizeState({ sceneId: 'challenge', picks: [], pending: null, pass: 1 }), false);
 });
 
-test('normalizes the clip (play/stop review video) command', () => {
-  // With a patient: play that patient's review clip on the cylinder.
-  assert.deepEqual(normalizeCommand({ type: 'clip', patient: 'A' }), { type: 'clip', patient: 'A' });
-  assert.deepEqual(commandToAction({ type: 'clip', patient: 'A' }), { type: 'clip', patient: 'A' });
-  // Without a patient: stop/close the overlay.
-  assert.deepEqual(normalizeCommand({ type: 'clip' }), { type: 'clip', patient: null });
-  assert.deepEqual(commandToAction({ type: 'clip' }), { type: 'clip', patient: null });
-  // Invalid patient is rejected.
-  assert.throws(() => normalizeCommand({ type: 'clip', patient: 'Z' }), /unknown patient/);
+test('rejects removed review-video clip commands', () => {
+  assert.throws(() => normalizeCommand({ type: 'clip', patient: 'A' }), /unknown command/);
+  assert.throws(() => commandToAction({ type: 'clip', patient: 'A' }), /unknown command/);
 });
 
-test('round-trips the clip (playing review video) state, omitted when none', () => {
+test('ignores stale review-video clip state', () => {
   assert.deepEqual(
     normalizeState({ sceneId: 'inspect', picks: [], pending: null, inspect: 'A', clip: 'A' }),
-    { sceneId: 'inspect', picks: [], pending: null, inspect: 'A', clip: 'A' },
+    { sceneId: 'inspect', picks: [], pending: null, inspect: 'A' },
   );
-  // Omitted when no clip is playing, so the default state shape is unchanged across the wire.
   assert.equal('clip' in normalizeState({ sceneId: 'challenge', picks: [], pending: null }), false);
-  // A clip must name a valid patient.
-  assert.throws(() => normalizeState({ sceneId: 'inspect', picks: [], pending: null, inspect: 'A', clip: 'Z' }), /unknown patient/);
 });
 
 test('normalizes inspection commands', () => {

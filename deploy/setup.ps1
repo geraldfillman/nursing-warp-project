@@ -115,8 +115,10 @@ $ips = (Get-NetIPAddress -AddressFamily IPv4 |
 Write-Host ""
 Write-Host "Service '$ServiceName' installed and started on port $Port." -ForegroundColor Green
 Write-Host "Cylinder (this PC):  http://localhost:$Port/app/index.html?igloo=1"
+Write-Host "Diagnostics:         http://localhost:$Port/diagnostics"
 foreach ($ip in $ips) {
   Write-Host "Tablet  (LAN):       http://${ip}:$Port/tablet/"
+  Write-Host "Diagnostics (LAN):   http://${ip}:$Port/diagnostics"
 }
 Write-Host "Projection diag:     http://localhost:$Port/app/index.html?igloo=1&debug=1"
 Write-Host ""

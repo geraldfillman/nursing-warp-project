@@ -22,8 +22,10 @@ const ASSETS = [
   'app/vendor/three.module.js',
   'app/index.html',
   'app/src/main.js',
+  'scenario/nursing-prioritization.js',
   'app/server.mjs',
   'tablet/index.html',
+  'tablet/scenario.js',
   'tablet/app.js',
   'tablet/data.js',
 ];

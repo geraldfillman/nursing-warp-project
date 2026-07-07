@@ -28,6 +28,20 @@ test('serves the tablet dashboard and Igloo WebView HTML', async () => {
   });
 });
 
+test('served inspect surfaces do not include removed review-video controls', async () => {
+  await withServer(async (baseUrl) => {
+    const tabletJs = await fetch(`${baseUrl}/tablet/app.js`);
+    assert.equal(tabletJs.status, 200);
+    const tabletSource = await tabletJs.text();
+    assert.doesNotMatch(tabletSource, /Play review on Igloo|Stop review video|type:\s*['"]clip['"]/);
+
+    const appJs = await fetch(`${baseUrl}/app/src/main.js`);
+    assert.equal(appJs.status, 200);
+    const appSource = await appJs.text();
+    assert.doesNotMatch(appSource, /clip-overlay|syncClipOverlay|YouTube|iframe|type:\s*['"]clip['"]/);
+  });
+});
+
 test('redirects bare directory routes to the trailing-slash form', async () => {
   await withServer(async (baseUrl) => {
     // /app must 301 to /app/ so the "three" import map resolves; following the

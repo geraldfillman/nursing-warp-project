@@ -1,72 +1,106 @@
-# Deploying to the Igloo space
+# Deploying To The Igloo Space
 
-How to run the Nursing Prioritization Simulation on the **Igloo control PC** for live
-sessions — off your dev laptop, offline, and as an always-on service. See
-[ADR 0004](docs/adr/0004-deploy-on-ice-pc-as-service.md) for *why* it's shaped this way.
+How to run the Nursing Prioritization Simulation for live sessions: off a dev laptop, offline, and
+as an always-on Windows service. The supported live-session hosts are:
 
-## What actually ships
+- **Dedicated LAN server**: preferred when the room has a stable wired server. See
+  [ADR 0009](docs/adr/0009-dedicated-lan-server-option.md).
+- **ICE control PC**: supported rollback and original deployment path. See
+  [ADR 0004](docs/adr/0004-deploy-on-ice-pc-as-service.md).
 
-The runtime is just **Node.js + this folder** — no `npm install`, no internet:
+Do not host live sessions on GitHub Pages, Netlify, VS Code Live Server, or any static-only host.
+The Tablet depends on `/command`, `/state`, and `/events`, which require the Node control server.
+
+For instructor-led local runs without installing the service, use
+[the Instructor Dashboard](docs/instructor-dashboard.md).
+
+## What Actually Ships
+
+The runtime is **Node.js + this folder**. There is no runtime `npm install` and no internet
+dependency for the Challenge control path.
 
 - The control server (`app/server.mjs`) uses only Node built-ins.
-- Three.js is **vendored** (`app/vendor/three.module.js`); `node_modules` is **not** needed
-  at runtime (the `three` / `ffmpeg-static` npm deps are build-time only).
-- The web app serves one video — `video/web/Room_Static_30s_high.mp4`. The multi-GB source
-  videos and the opening/report/credits clips are **not** served by the app; ICE plays those
-  natively ([ADR 0001](docs/adr/0001-webview-owns-challenge-only.md)).
+- Three.js is vendored (`app/vendor/three.module.js`).
+- Runtime Scenario content lives in `scenario/nursing-prioritization.js`.
+- Tablet portability is preserved by the generated `tablet/scenario.js` copy.
+- The web app serves the proxy video `video/web/Room_Static_30s_high.mp4`; source videos and
+  ICE-native opening/report/credits media are not served by the app.
 
-> ⚠ **Do not** host this on GitHub Pages / Netlify / Live Server. Those are static-only and
-> can't serve `/command` `/state` `/events`, so tablet control dies silently. Offline venue +
-> Node server is the supported path.
+## 1. One-Time Prep On An Online Machine
 
-## 1. One-time prep (on an online machine)
+```powershell
+cd app
+npm run sync:scenario
+node scripts/make-proxies.mjs room
+cd ..
+node deploy\make-manifest.mjs
+git tag v1.0-igloo
+```
 
-1. Make sure the room proxy exists: `cd app && node scripts/make-proxies.mjs room`
-   (creates `video/web/Room_Static_30s_high.mp4`).
-2. **Generate the content-hash manifest:** `node deploy/make-manifest.mjs` — records SHA-256 +
-   size of the runtime-critical assets into `deploy/assets.manifest.json`. Re-run this every
-   time you rebuild the bundle, so the hashes match what you ship.
-3. Tag the release so the deployed build is reproducible: `git tag v1.0-igloo`.
-4. Build the deploy bundle (excludes `node_modules` and the giant source videos; **includes**
-   `app/`, `tablet/`, `vendor/`, `images/`, `video/web/`, and `deploy/assets.manifest.json`).
-5. Download **NSSM** once (https://nssm.cc/download) and drop `nssm.exe` into `deploy/`.
+Build a deploy bundle that includes `app/`, `tablet/`, `scenario/`, `images/`, `video/web/`,
+`deploy/assets.manifest.json`, and `deploy/setup.ps1`. Exclude `node_modules/` and the giant source
+videos outside `video/web/`.
 
-## 2. Install on the control PC
+Download NSSM once and place `nssm.exe` in `deploy/`.
 
-1. Install **Node.js LTS** (msi). No other dependencies.
-2. Unzip the bundle to a fixed path, e.g. `C:\NursingSim\`.
-3. Open an **elevated** PowerShell in that folder and run:
-   ```powershell
-   .\deploy\setup.ps1
-   ```
-   This (re)creates the asset junctions, **verifies every runtime asset against
-   `assets.manifest.json` (SHA-256)** — aborting if the room proxy or any file is missing or
-   truncated — then installs + starts the `NursingSim` service and prints the
-   cylinder/tablet/diagnostic URLs.
+## 2. Install On The Host
 
-## 3. ICE (Igloo Core Engine) setup
+Use either the dedicated LAN server or the ICE control PC.
 
-1. Add a **WebView** layer → URL `http://localhost:8080/app/index.html?igloo=1`.
-2. **Resolution 8192 × 4096** (2:1), **Dynamic Browser Resolution = OFF**, effect
-   **TruePerspective only**. Fall back to 4096 × 2048 if the perf gate (below) stutters.
-3. Verify the wrap in the **3D View** tab, then **save as a Session** + add a **Launchpad
-   tile** for one-click start.
-4. Pin ICE's Chromium to the high-perf NVIDIA GPU (NVIDIA Control Panel → Manage 3D Settings
-   → Program Settings → the ICE executable → high-performance processor).
+1. Install Node.js LTS.
+2. Unzip the bundle to `C:\NursingSim\`.
+3. Open elevated PowerShell in `C:\NursingSim\`.
+4. Run:
+
+```powershell
+.\deploy\setup.ps1 -Port 8080 -ServiceName NursingSim
+```
+
+The script recreates asset junctions, verifies every manifest asset by SHA-256, installs the NSSM
+service, starts it, and prints the cylinder, Tablet, and diagnostics URLs.
+
+## 3. ICE Setup
+
+For the dedicated LAN server:
+
+```text
+http://<lan-server>:8080/app/index.html?igloo=1
+```
+
+For ICE-PC rollback:
+
+```text
+http://localhost:8080/app/index.html?igloo=1
+```
+
+Set ICE WebView resolution to `8192 x 4096`, Dynamic Browser Resolution off, and TruePerspective as
+the only ICE effect. Fall back to `4096 x 2048` if the performance gate stutters.
 
 ## 4. Tablet
 
-Open `http://<control-pc-LAN-IP>:8080/tablet/` (the IP `setup.ps1` printed). It should show
-"Connected".
+For the dedicated LAN server:
 
-## 5. Go-live verification (do this on the cylinder)
+```text
+http://<lan-server>:8080/tablet/
+```
 
-- Load `…/app/index.html?igloo=1&debug=1`. The readout must show a healthy **fps** and a
-  `gpu:` line naming the **NVIDIA** card — **not** "SOFTWARE RENDERER".
-- Seam check at the ±180° wrap (behind the viewer); tune `PATIENT_YAWS` in
-  `app/src/sceneGraph.js` if hotspots aren't on the beds, then reload the WebView.
-- Tablet drives select / submit / reset; the score screen matches the answer key.
-- Reload the WebView mid-pick — the session should **recover** (server-restore), not reset.
+For ICE-PC rollback:
+
+```text
+http://<ice-pc-lan-ip>:8080/tablet/
+```
+
+The Tablet should show connected.
+
+## 5. Go-Live Verification
+
+- Open `http://<host>:8080/diagnostics`; confirm `ok: true`, no missing manifest assets, and the
+  expected URLs.
+- Load `http://<host>:8080/app/index.html?igloo=1&debug=1`; confirm healthy FPS and a hardware GPU
+  readout, not "SOFTWARE RENDERER".
+- Use the Tablet to select, submit, reveal, inspect, magnify, and reset.
+- Reload the WebView mid-pick and confirm the session recovers from the server state.
+- Reset between groups from the Tablet dashboard.
 
 ## 6. Operations
 
@@ -75,8 +109,8 @@ Open `http://<control-pc-LAN-IP>:8080/tablet/` (the IP `setup.ps1` printed). It 
 | Restart server | `nssm restart NursingSim` (elevated) |
 | Stop / start | `nssm stop NursingSim` / `nssm start NursingSim` |
 | View logs | `C:\NursingSim\logs\server.out.log` / `server.err.log` |
-| Update to new version | drop the new tagged bundle at the same path, re-run `deploy\setup.ps1` |
-| Reset between groups | **Reset** on the tablet dashboard |
+| Update version | Drop the new tagged bundle at the same path, re-run `deploy\setup.ps1` |
+| Check readiness | Open `http://<host>:8080/diagnostics` |
+| Reset between groups | **Reset** on the Tablet dashboard |
 
-If the junctions are ever lost (folder moved/copied without them), just re-run
-`deploy\setup.ps1` — it recreates them.
+If the junctions are ever lost, re-run `deploy\setup.ps1`; it recreates them.

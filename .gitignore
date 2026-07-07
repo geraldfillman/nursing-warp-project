@@ -1,13 +1,16 @@
 # Dependencies (reinstall with `npm install`)
 node_modules/
 
-# Large media — ~9.5 GB of 360 video, served via the app/video + tablet/video junctions.
+# Generated server-transfer bundles.
+dist/
+
+# Large media - ~9.5 GB of 360 video, served via the app/video + tablet/video junctions.
 # Versioned out of band, never in git.
 video/
 *.mov
 *.mp4
 
-# Asset-directory junctions — deploy/setup.ps1 recreates these as junctions to the root
+# Asset-directory junctions - deploy/setup.ps1 recreates these as junctions to the root
 # images/ and video/ at deploy time, so they are generated artifacts, not source. Root
 # images/ stays tracked as the single source of truth; these anchored paths ignore only the
 # junction copies (a bare images/ would wrongly ignore the root source too).

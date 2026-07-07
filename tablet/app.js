@@ -43,7 +43,6 @@ function normalizeLive(live) {
     pending: live?.pending || null,
     pass: Number(live?.pass) === 2 ? 2 : 1,
     revealed: live?.revealed === true,
-    clip: live?.clip || null,
     inspect: live?.inspect || null,
     zoom: Number(live?.zoom) || 1,
     head: {
@@ -169,11 +168,10 @@ function controlView() {
 }
 
 // Free-text "what did your team find?" for the patient on the cylinder. Two blanks (each bedside
-// has exactly two items out of place). Instead of revealing the answer here (it lives on the Review
-// tab), the facilitator plays that patient's review clip on the Igloo to check as a group.
+// has exactly two items out of place). Answers stay on the Review tab for the facilitator-led
+// debrief after the group finishes looking around.
 function findingsPanel(pid) {
   const p = byId(pid);
-  const playing = state.live.clip === pid;
   const blank = (idx) => h('label', { class: 'finding-blank' },
     h('span', { class: 'finding-num' }, `Item ${idx + 1}`),
     h('input', {
@@ -186,12 +184,8 @@ function findingsPanel(pid) {
   return h('section', { class: 'findings' },
     h('div', { class: 'findings-head' },
       h('strong', {}, `What did your team find at ${p.name}’s bedside?`),
-      h('button', {
-        class: `btn${playing ? ' danger' : ' primary'}`,
-        onclick: () => sendCommand(playing ? { type: 'clip' } : { type: 'clip', patient: pid }),
-      }, playing ? '⏹ Stop review video' : '▶ Play review on Igloo'),
     ),
-    h('p', { class: 'pending' }, 'Two things are out of place. Discuss as a team and type what you spotted, then play the review on the Igloo to check.'),
+    h('p', { class: 'pending' }, 'Two things are out of place. Discuss as a team and type what you spotted. Use the Review tab when the group is ready to check the safety items.'),
     h('div', { class: 'finding-blanks' }, blank(0), blank(1)),
   );
 }

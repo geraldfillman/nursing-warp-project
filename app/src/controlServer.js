@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -89,6 +89,64 @@ async function serveStatic(req, res, rootDir) {
   }
 }
 
+async function readManifestStatus(rootDir) {
+  const manifestPath = path.join(rootDir, 'deploy', 'assets.manifest.json');
+  try {
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+    const entries = Object.entries(manifest.assets || {});
+    const missing = [];
+    const wrongSize = [];
+
+    for (const [rel, expected] of entries) {
+      try {
+        const info = await stat(path.join(rootDir, rel));
+        if (typeof expected.bytes === 'number' && info.size !== expected.bytes) {
+          wrongSize.push({ path: rel, expected: expected.bytes, actual: info.size });
+        }
+      } catch {
+        missing.push(rel);
+      }
+    }
+
+    return {
+      present: true,
+      version: manifest.version ?? null,
+      assetCount: entries.length,
+      missing,
+      wrongSize,
+    };
+  } catch (error) {
+    return {
+      present: false,
+      version: null,
+      assetCount: 0,
+      missing: [],
+      wrongSize: [],
+      error: error.message || 'manifest unavailable',
+    };
+  }
+}
+
+async function diagnostics(req, rootDir, clients, latestState) {
+  const host = req.headers.host || 'localhost:8080';
+  const baseUrl = `http://${host}`;
+  const manifest = await readManifestStatus(rootDir);
+
+  return {
+    ok: manifest.present && manifest.missing.length === 0 && manifest.wrongSize.length === 0,
+    state: latestState,
+    sseClients: clients.size,
+    manifest,
+    urls: {
+      cylinder: `${baseUrl}/app/index.html?igloo=1`,
+      cylinderDebug: `${baseUrl}/app/index.html?igloo=1&debug=1`,
+      tablet: `${baseUrl}/tablet/`,
+      state: `${baseUrl}/state`,
+      events: `${baseUrl}/events`,
+    },
+  };
+}
+
 export function createControlServer({ rootDir = new URL('../..', import.meta.url) } = {}) {
   const clients = new Set();
   let latestState = DEFAULT_STATE;
@@ -124,6 +182,11 @@ export function createControlServer({ rootDir = new URL('../..', import.meta.url
 
       if (req.method === 'GET' && url.pathname === '/state') {
         sendJson(res, 200, latestState);
+        return;
+      }
+
+      if (req.method === 'GET' && url.pathname === '/diagnostics') {
+        sendJson(res, 200, await diagnostics(req, resolvedRoot, clients, latestState));
         return;
       }
 
