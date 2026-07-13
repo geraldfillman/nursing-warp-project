@@ -1,12 +1,13 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { normalizeCommand, normalizeState } from './controlProtocol.js';
+import { createInstructorApi } from './instructorApi.js';
 
-const DEFAULT_STATE = Object.freeze({ sceneId: 'challenge', picks: Object.freeze([]), pending: null });
+const DEFAULT_STATE = Object.freeze({ sceneId: 'welcome', picks: Object.freeze([]), pending: null });
 const MIME = Object.freeze({
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -63,8 +64,8 @@ async function serveStatic(req, res, rootDir) {
     const info = await stat(filePath);
     if (info.isDirectory()) {
       // Redirect bare directory requests (e.g. /app) to the trailing-slash
-      // form (/app/). Relative URLs in the served index.html — the "three"
-      // import map, ./src/main.js, the tablet's ./app.js — resolve against the
+      // form (/app/). Relative URLs in the served index.html - the "three"
+      // import map, ./src/main.js, the tablet's ./app.js - resolve against the
       // document base URL. Without the trailing slash that base is the parent
       // directory, so ./vendor/three.module.js 404s and the app never boots.
       if (!pathname.endsWith('/')) {
@@ -89,10 +90,11 @@ async function serveStatic(req, res, rootDir) {
   }
 }
 
-export function createControlServer({ rootDir = new URL('../..', import.meta.url) } = {}) {
+export function createControlServer({ rootDir = new URL('../..', import.meta.url), instructorApi } = {}) {
   const clients = new Set();
   let latestState = DEFAULT_STATE;
   const resolvedRoot = path.resolve(toPath(rootDir));
+  const handleInstructorApi = instructorApi || createInstructorApi({ rootDir: resolvedRoot });
 
   function broadcast(event, data) {
     for (const res of clients) writeEvent(res, event, data);
@@ -101,6 +103,10 @@ export function createControlServer({ rootDir = new URL('../..', import.meta.url
   return http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
+
+      if (await handleInstructorApi(req, res, url)) {
+        return;
+      }
 
       if (req.method === 'GET' && url.pathname === '/events') {
         res.writeHead(200, {

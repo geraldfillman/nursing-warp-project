@@ -1,4 +1,4 @@
-// make-manifest.mjs — run on the build machine during deploy prep, BEFORE zipping the bundle.
+﻿// make-manifest.mjs â€” run on the build machine during deploy prep, BEFORE zipping the bundle.
 //
 //   cd "Nursing Warp Project" && node deploy/make-manifest.mjs
 //
@@ -21,10 +21,17 @@ const ASSETS = [
   'video/web/Room_Static_30s_high.mp4',
   'app/vendor/three.module.js',
   'app/index.html',
-  'app/src/main.js',
   'app/server.mjs',
+  'app/src/controlProtocol.js',
+  'app/src/controlServer.js',
+  'app/src/main.js',
+  'app/src/sceneGraph.js',
+  'student/index.html',
+  'student/style.css',
+  'student/app.js',
   'tablet/index.html',
   'tablet/app.js',
+  'tablet/style.css',
   'tablet/data.js',
 ];
 
@@ -45,7 +52,7 @@ for (const rel of ASSETS) {
 }
 
 if (missing.length) {
-  console.error('Cannot build manifest — missing asset(s):');
+  console.error('Cannot build manifest â€” missing asset(s):');
   for (const m of missing) console.error('  - ' + m);
   console.error('Generate the room proxy first:  cd app && node scripts/make-proxies.mjs room');
   process.exit(1);
@@ -53,7 +60,7 @@ if (missing.length) {
 
 const out = path.join(ROOT, 'deploy', 'assets.manifest.json');
 await writeFile(out, JSON.stringify({ version: 1, assets }, null, 2) + '\n');
-console.log(`Wrote ${path.relative(ROOT, out)} — ${Object.keys(assets).length} assets:`);
+console.log(`Wrote ${path.relative(ROOT, out)} â€” ${Object.keys(assets).length} assets:`);
 for (const [rel, m] of Object.entries(assets)) {
-  console.log(`  ${m.sha256.slice(0, 12)}…  ${String(m.bytes).padStart(10)}  ${rel}`);
+  console.log(`  ${m.sha256.slice(0, 12)}â€¦  ${String(m.bytes).padStart(10)}  ${rel}`);
 }

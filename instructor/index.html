@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instructor Dashboard</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Igloo Vision</p>
+          <h1>Instructor Dashboard</h1>
+        </div>
+        <div class="actions">
+          <button id="refreshStatus" type="button">Refresh</button>
+          <button id="runHealth" type="button">Run Health Check</button>
+        </div>
+      </header>
+
+      <section class="status-grid" aria-live="polite">
+        <article class="tile">
+          <span class="label">Nursing Server</span>
+          <strong id="nursingState">Loading</strong>
+          <span id="nursingDetail" class="detail">Checking service state</span>
+        </article>
+        <article class="tile">
+          <span class="label">Igloo Services</span>
+          <strong id="iglooState">Loading</strong>
+          <span id="iglooDetail" class="detail">Checking core services</span>
+        </article>
+        <article class="tile">
+          <span class="label">Network</span>
+          <strong id="networkState">Loading</strong>
+          <span id="networkDetail" class="detail">Checking profile and adapter</span>
+        </article>
+        <article class="tile">
+          <span class="label">Audio / Display</span>
+          <strong id="avState">Loading</strong>
+          <span id="avDetail" class="detail">Checking Dante and GPU</span>
+        </article>
+      </section>
+
+      <section class="control-panel">
+        <div>
+          <h2>Nursing Simulation Server</h2>
+          <p id="controlMessage" class="muted">Service control requires the NursingSim service to run with administrator rights. If this page is unavailable, start NursingSim from Windows service tools.</p>
+        </div>
+        <div class="button-row">
+          <button id="startServer" class="primary" type="button">Start Server</button>
+          <button id="stopServer" class="danger" type="button">Stop Server</button>
+        </div>
+      </section>
+
+      <section class="links-panel">
+        <h2>Simulation Links</h2>
+        <div class="link-row">
+          <a id="iglooWebViewLink" href="/app/index.html?igloo=1" target="_blank" rel="noreferrer">Open Igloo WebView</a>
+          <a id="tabletDashboardLink" href="/tablet/" target="_blank" rel="noreferrer">Open Tablet Dashboard</a>
+          <a id="studentDashboardLink" href="/student/" target="_blank" rel="noreferrer">Open Student Dashboard</a>
+        </div>
+        <p id="endpointDetail" class="muted">Checking NursingSim endpoints</p>
+      </section>
+      <section class="health-panel">
+        <div class="section-heading">
+          <h2>System Health</h2>
+          <span id="healthSummary" class="muted">No health check run yet</span>
+        </div>
+        <div id="healthList" class="health-list"></div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

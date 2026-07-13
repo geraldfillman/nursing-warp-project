@@ -14,9 +14,11 @@ and [ADR 0008](adr/0008-two-challenge-flow.md)). Scene ownership is defined in
 
 ## Before the session (setup)
 
-1. **Server PC:** start the control server (`node app/server.mjs`). Note the two URLs it prints:
+1. **Server PC:** start the control server (`node app/server.mjs`). Note the URLs it prints:
    - Cylinder / WebView: `http://<pc-ip>:8080/app/?igloo=1`  ← **mind the trailing slash on `/app/`**
    - Tablet: `http://<pc-ip>:8080/tablet/`
+   - Student: `http://<pc-ip>:8080/student/`
+   - Instructor operations: `http://<pc-ip>:8080/instructor/`
 2. **Cylinder:** load the WebView URL in the ICE WebView layer; confirm the room renders and the
    `#ops` bar appears (press **O** to hide it for a clean image). Have the ICE media scenes
    (opening, report, review clips, hazard panels, thank-you) loaded as switchable layers.
@@ -31,11 +33,11 @@ and [ADR 0008](adr/0008-two-challenge-flow.md)). Scene ownership is defined in
 | # | Phase | On the cylinder | You do | Tablet |
 |---|-------|-----------------|--------|--------|
 | 1 | **Pre-brief / Opening** | **ICE** `Opening_Loop_Scene` | Welcome the group | — |
-| 2 | **Nursing Report** | **ICE** `Report_ToStudents_1` | Play the handoff | Review tab has the report video as backup |
+| 2 | **Nursing Note + Reference Document** | **ICE** `Report_ToStudents_1` | First play the nursing note for all five patients; then give learners the reference document before any prioritization choices | Review tab has the report video as backup |
 | 3 | **Patient Observation** | **WebView** (switch the cylinder to the WebView) | Let the group look around; visit bedsides | **Inspect** tab → tap A / B / D / E to move the cylinder to a bedside; "Back to room" to return. *(Patient C has no bedside capture.)* |
 | 4 | **Challenge 1 (baseline)** | **WebView** `challenge` (bar reads "Challenge 1") | Group agrees a ranking by consensus | **Control** tab → for each priority: tap the patient (Select) then **Submit**. ×5. |
 | 5 | **— auto —** | **WebView** `review` ("Review & Discuss") | The 5th submit parks here automatically | Control tab shows **"Review, then start the scored challenge"** |
-| 6 | **Review** | **ICE** review media (switch to ICE) | Play the 5 `Patient_*_Info` answer clips + walk the 10 hazard panels | **Review** tab → tap the 10 info cards as a 2D reference |
+| 6 | **Review** | **ICE** review media (switch to ICE) | Walk the 10 hazard panels and discuss the recommended order | **Review** tab → tap the 10 info cards as a 2D reference |
 | 7 | **Challenge 2 (scored)** | **WebView** (switch back) → `challenge` (bar reads "Challenge 2") | Group re-ranks after the review | **Control** tab → tap **Start Challenge 2 (scored)** (clears the first ranking), then Select + **Submit** ×5 |
 | 8 | **Review Before Answers** | **WebView** `score` (held) | The 5th submit parks on the locked-in ranking — discuss it | Control tab shows **"Review before answers"** + a **Reveal recommended order** button |
 | 9 | **Correct Order Reveal** | **WebView** `score` (revealed) | When ready, reveal the answer key | Tap **Reveal recommended order** → cylinder shows E, C, D, B, A + diagnoses |

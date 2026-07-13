@@ -2,7 +2,7 @@
 
 **Context.** The full simulation (see [docs/scene-media-map.md](../scene-media-map.md), from the
 client outline) runs the ranking **twice**: an unscored **Challenge 1** to capture the group's
-first instinct, then an ICE-native **Review** (answer clips + safety panels), then a scored
+first instinct, then an ICE-native **Review** (safety panels + discussion), then a scored
 **Challenge 2** whose result drives the Correct Order Reveal. The WebView previously modelled a
 single `challenge` scene that went straight to `score` on the 5th lock — no baseline pass, no
 interlude.
@@ -31,8 +31,8 @@ challenge (pass 1) ─5 locks─▶ review ─advance─▶ challenge (pass 2) �
 
 **Why a holding scene, not review media in the WebView.** Per
 [ADR 0001](0001-webview-owns-challenge-only.md) and the
-[scene map decision](../scene-media-map.md) (2026-06-24), the Review's answer clips + hazard
-panels are **ICE-native media**. The WebView's `review` scene is only a *gate*: it parks the
+[scene map decision](../scene-media-map.md), the Review's media panels are **ICE-native media**.
+The WebView's `review` scene is only a *gate*: it parks the
 cylinder on the room with a "Start Challenge 2" control while the facilitator runs the ICE review.
 No clips are authored into the web app.
 

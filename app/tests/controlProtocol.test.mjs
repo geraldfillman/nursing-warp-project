@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -33,6 +33,11 @@ test('maps normalized commands to existing app actions', () => {
 });
 
 test('normalizes scenario state for LAN clients', () => {
+  assert.deepEqual(normalizeState({ sceneId: 'welcome', picks: [], pending: null }), {
+    sceneId: 'welcome',
+    picks: [],
+    pending: null,
+  });
   assert.deepEqual(normalizeState({ sceneId: 'challenge', picks: ['E'], pending: 'C' }), {
     sceneId: 'challenge',
     picks: ['E'],
@@ -84,28 +89,6 @@ test('round-trips the challenge pass, omitting it on the baseline (default 1)', 
   assert.equal('pass' in normalizeState({ sceneId: 'challenge', picks: [], pending: null, pass: 1 }), false);
 });
 
-test('normalizes the clip (play/stop review video) command', () => {
-  // With a patient: play that patient's review clip on the cylinder.
-  assert.deepEqual(normalizeCommand({ type: 'clip', patient: 'A' }), { type: 'clip', patient: 'A' });
-  assert.deepEqual(commandToAction({ type: 'clip', patient: 'A' }), { type: 'clip', patient: 'A' });
-  // Without a patient: stop/close the overlay.
-  assert.deepEqual(normalizeCommand({ type: 'clip' }), { type: 'clip', patient: null });
-  assert.deepEqual(commandToAction({ type: 'clip' }), { type: 'clip', patient: null });
-  // Invalid patient is rejected.
-  assert.throws(() => normalizeCommand({ type: 'clip', patient: 'Z' }), /unknown patient/);
-});
-
-test('round-trips the clip (playing review video) state, omitted when none', () => {
-  assert.deepEqual(
-    normalizeState({ sceneId: 'inspect', picks: [], pending: null, inspect: 'A', clip: 'A' }),
-    { sceneId: 'inspect', picks: [], pending: null, inspect: 'A', clip: 'A' },
-  );
-  // Omitted when no clip is playing, so the default state shape is unchanged across the wire.
-  assert.equal('clip' in normalizeState({ sceneId: 'challenge', picks: [], pending: null }), false);
-  // A clip must name a valid patient.
-  assert.throws(() => normalizeState({ sceneId: 'inspect', picks: [], pending: null, inspect: 'A', clip: 'Z' }), /unknown patient/);
-});
-
 test('normalizes inspection commands', () => {
   assert.deepEqual(normalizeCommand({ type: 'inspect', patient: 'D' }), { type: 'inspect', patient: 'D' });
   assert.deepEqual(normalizeCommand({ type: 'room' }), { type: 'room' });
@@ -132,7 +115,7 @@ test('normalizes + clamps head (true-perspective) commands', () => {
   // In-range values pass through; commandToAction carries the same {x,y,z}.
   assert.deepEqual(normalizeCommand({ type: 'head', x: 1, y: -0.5, z: 0.25 }), { type: 'head', x: 1, y: -0.5, z: 0.25 });
   assert.deepEqual(commandToAction({ type: 'head', x: 1, y: -0.5, z: 0.25 }), { type: 'head', x: 1, y: -0.5, z: 0.25 });
-  // Out-of-range axes clamp to the cylinder travel box (±1.5 x/z, ±0.8 y).
+  // Out-of-range axes clamp to the cylinder travel box (Â±1.5 x/z, Â±0.8 y).
   assert.deepEqual(normalizeCommand({ type: 'head', x: 9, y: 9, z: -9 }), { type: 'head', x: 1.5, y: 0.8, z: -1.5 });
   // Non-numeric axes fall back to centred rather than NaN.
   assert.deepEqual(normalizeCommand({ type: 'head', x: 'nope' }), { type: 'head', x: 0, y: 0, z: 0 });
