@@ -1,14 +1,14 @@
-// main.js — player/orchestrator for the WebView experience.
+﻿// main.js - player/orchestrator for the WebView experience.
 //
-// Flow: a room-static scene with 5 patient hotspots. The participant ranks 1→5. Each pick is
-// two steps — click a patient to SELECT (pending), then SUBMIT to LOCK it. There are no second
+// Flow: a room-static scene with 5 patient hotspots. The participant ranks 1->5. Each pick is
+// two steps - click a patient to SELECT (pending), then SUBMIT to LOCK it. There are no second
 // attempts: a locked pick cannot be changed. After 5 locks, a score screen compares the answers
 // to the key (E, C, D, B, A). A free-look Inspection mode can swap the scene to any patient's
 // close-up 360 bedside video (spot what's unsafe) and return to the room with progress intact.
 // Igloo mode (?igloo=1) outputs equirect for the cylinder; the tablet drives it over the LAN.
 
 import * as THREE from 'three';
-import { SCENES, START_SCENE, getScene, PATIENTS, PATIENT_IDS, PATIENT_YAWS, PATIENT_PITCH, INSPECT_VIDEOS, INSPECT_PATIENT_IDS, infoVideoEmbedUrl } from './sceneGraph.js';
+import { SCENES, START_SCENE, getScene, PATIENTS, PATIENT_IDS, PATIENT_YAWS, PATIENT_PITCH, INSPECT_VIDEOS, INSPECT_PATIENT_IDS } from './sceneGraph.js';
 import { createRanking, recordPick, isComplete, isPicked, currentPriorityIndex, score } from './quiz.js';
 import { createAudio } from './audio.js';
 import { makeHotspotSprite, makeTextPlane, hitTest, SPHERE_RADIUS } from './hotspots.js';
@@ -33,7 +33,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_IGLOO ? 1.5 : 2
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 // The actual GPU driving WebGL. On the dual-GPU cylinder server this must read as the real
-// NVIDIA adapter, NOT "SwiftShader"/software — software rendering at 8192x4096 is a slideshow.
+// NVIDIA adapter, NOT "SwiftShader"/software - software rendering at 8192x4096 is a slideshow.
 // Surfaced in the ?debug=1 readout so the perf gate is measurable, not a guess.
 function readGlRenderer() {
   try {
@@ -69,36 +69,12 @@ const previewCam = new THREE.PerspectiveCamera(BASE_FOV, window.innerWidth / win
 let lon = 0, lat = 0;
 const iglooRenderer = IS_IGLOO ? createIglooRenderer(renderer, scene, { faceSize: 2048, contentRadius: SPHERE_RADIUS }) : null;
 
-// --- Review-clip overlay (2D YouTube layer) -------------------------------------------
-// YouTube can't be a WebGL VideoTexture (cross-origin iframe), so a patient's review clip plays
-// as a flat iframe over the canvas. z-index sits below #ops (10) so operator controls stay live.
-const clipOverlay = document.createElement('div');
-clipOverlay.id = 'clip-overlay';
-clipOverlay.style.cssText = 'position:fixed; inset:0; z-index:9; background:#000; display:none;';
-const clipFrame = document.createElement('iframe');
-clipFrame.style.cssText = 'width:100%; height:100%; border:0;';
-clipFrame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-clipOverlay.appendChild(clipFrame);
-document.body.appendChild(clipOverlay);
-
-function syncClipOverlay() {
-  const url = state.clip ? infoVideoEmbedUrl(state.clip) : null;
-  if (url) {
-    if (clipFrame.src !== url) clipFrame.src = url;        // (re)load only on change → autoplay fires once
-    clipOverlay.style.display = 'block';
-  } else {
-    if (clipFrame.src && clipFrame.src !== 'about:blank') clipFrame.src = 'about:blank';  // stop playback
-    clipOverlay.style.display = 'none';
-  }
-}
-
 // --- App state ------------------------------------------------------------------------
 // pending = a patient selected but not yet submitted for the current priority slot.
 const audio = createAudio();
 // pass = which prioritization run this is: 1 = baseline (unscored), 2 = scored. See challengeFlow.js.
 // revealed = whether the score scene has shown the answer key (gated behind the facilitator).
-// clip = patient whose review clip is playing as a 2D YouTube overlay on the cylinder, or null.
-let state = { sceneId: START_SCENE, ranking: createRanking(), pending: null, pass: 1, revealed: false, clip: null, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } };
+let state = { sceneId: START_SCENE, ranking: createRanking(), pending: null, pass: 1, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } };
 let hotspotSprites = [];
 
 const sync = createSync((remote) => applyRemote(remote), (command) => {
@@ -108,15 +84,17 @@ function serialize(s) {
   const out = { sceneId: s.sceneId, picks: s.ranking.picks.slice(), pending: s.pending, inspect: s.inspect || null };
   if ((s.pass || 1) === 2) out.pass = 2;                      // scored pass; omitted on the baseline
   if (s.revealed) out.revealed = true;                        // answer key shown; omitted until revealed
-  if (s.clip) out.clip = s.clip;                              // review clip playing; omitted when none
   if ((s.zoom || 1) > 1) { out.zoom = s.zoom; out.focus = s.focus || { yaw: 0, pitch: 0 }; }
   if (!isHeadCentred(s.head)) out.head = clampHead(s.head);   // true-perspective eye, omitted when centred
   return out;
 }
 // Identifies the scene CONTENT (not the magnifier view), so a pure zoom/focus update can skip
 // the expensive scene rebuild and just adjust what the render loop draws.
+function renderedSceneId(s = state) {
+  return IS_IGLOO && s.sceneId === 'welcome' ? 'challenge' : s.sceneId;
+}
 function contentKey(s) {
-  return [s.sceneId, s.pass || 1, s.revealed ? 'R' : '', s.clip || '', s.inspect || '', (s.ranking?.picks || []).join(''), s.pending || ''].join('|');
+  return [renderedSceneId(s), s.pass || 1, s.revealed ? 'R' : '', s.inspect || '', (s.ranking?.picks || []).join(''), s.pending || ''].join('|');
 }
 function applyRemote(remote) {
   if (!remote || !SCENES[remote.sceneId]) return;
@@ -126,7 +104,6 @@ function applyRemote(remote) {
     pending: remote.pending || null,
     pass: remote.pass === 2 ? 2 : 1,
     revealed: remote.revealed === true,
-    clip: remote.clip || null,
     inspect: remote.inspect || null,
     zoom: remote.zoom || 1,
     focus: remote.focus || { yaw: 0, pitch: 0 },
@@ -134,14 +111,14 @@ function applyRemote(remote) {
   };
   const viewOnly = contentKey(next) === contentKey(state);
   state = next;
-  if (viewOnly) buildOperatorBar(getScene(state.sceneId));   // zoom/focus only — no scene rebuild
+  if (viewOnly) buildOperatorBar(getScene(renderedSceneId(state)));   // zoom/focus only - no scene rebuild
   else renderScene(false);
 }
 function setState(next, broadcast = true) { state = next; renderScene(broadcast); }
 // View-only update (magnifier zoom/focus): refresh the operator bar + sync, no scene rebuild.
 function setView(next, broadcast = true) {
   state = next;
-  buildOperatorBar(getScene(state.sceneId));
+  buildOperatorBar(getScene(renderedSceneId(state)));
   if (broadcast) sync.publish(serialize(state));
 }
 
@@ -172,6 +149,15 @@ function addHotspot(hotspot) {
   hotspotSprites.push(sprite);
 }
 
+function buildWelcome() {
+  content.add(makeTextPlane([
+    'Step 1: listen to the nursing note for all five patients.',
+    'After the note, use the reference document you receive to guide discussion.',
+    'Then decide the priority order from 1 to 5, where Priority 1 is most urgent.',
+  ], { yaw: -28, pitch: 2, angularWidth: 58, accent: '#4fd1c5', title: 'Welcome to Patient Prioritization' }));
+
+  addHotspot({ id: 'start', label: 'Start Patient Prioritization', kind: 'next', yaw: 34, pitch: 2, action: { type: 'start' } });
+}
 function buildChallenge() {
   const slot = currentPriorityIndex(state.ranking);          // 1..5
   for (const pid of PATIENT_IDS) {
@@ -188,7 +174,7 @@ function buildChallenge() {
   }
 
   const lines = state.pending
-    ? [`Selected: ${PATIENTS[state.pending].name}.`, 'Click SUBMIT to lock it in — this is final, no changes.']
+    ? [`Selected: ${PATIENTS[state.pending].name}.`, 'Click SUBMIT to lock it in - this is final, no changes.']
     : [`Click the patient who is your #${slot} priority (1 = highest acuity).`, 'Confirm with Submit before it locks. No second attempts.'];
   content.add(makeTextPlane(lines, { yaw: 0, pitch: 14, angularWidth: 52, title: `Priority ${slot} of 5` }));
 
@@ -197,20 +183,20 @@ function buildChallenge() {
 }
 
 function buildScore() {
-  // "Review Before Answers" — until the facilitator reveals, show only the group's locked-in
+  // "Review Before Answers" - until the facilitator reveals, show only the group's locked-in
   // ranking so the cohort can discuss it before the recommended order appears.
   if (!state.revealed) {
     const locked = state.ranking.picks.map((pid, i) => `${i + 1}: ${PATIENTS[pid].name}`).join('     ') || '(none)';
     content.add(makeTextPlane([locked, '', 'Discuss your ranking. The facilitator will reveal the recommended order.'],
-      { yaw: 0, pitch: 6, angularWidth: 64, accent: '#ffd23f', title: 'Your Final Ranking — review before the reveal' }));
+      { yaw: 0, pitch: 6, angularWidth: 64, accent: '#ffd23f', title: 'Your Final Ranking - review before the reveal' }));
     addHotspot({ id: 'reveal', label: 'Reveal recommended order', kind: 'next', yaw: 0, pitch: -26, action: { type: 'reveal' } });
     return;
   }
   const s = score(state.ranking);
   const rows = s.rows.map((r) => {
-    const you = PATIENTS[r.userPatient]?.name ?? '—';
+    const you = PATIENTS[r.userPatient]?.name ?? '-';
     const key = `${PATIENTS[r.correctPatient].name} (${PATIENTS[r.correctPatient].condition})`;
-    return `${r.priority}.   You: ${you}      Key: ${key}   ${r.correct ? '✓' : '✗'}`;
+    return `${r.priority}.   You: ${you}      Key: ${key}   ${r.correct ? 'OK' : 'Review'}`;
   });
   content.add(makeTextPlane(rows, { yaw: 0, pitch: 4, angularWidth: 68, title: `Final Score:  ${s.correct} / ${s.total}` }));
   addHotspot({ id: 'reset', label: 'Reset for next group', kind: 'next', yaw: 0, pitch: -22, action: { type: 'reset' } });
@@ -233,7 +219,7 @@ function buildInspect() {
   const p = PATIENTS[state.inspect];
   content.add(makeTextPlane(
     ['Look around the bedside.', "What's unsafe or out of place?"],
-    { yaw: 0, pitch: 32, angularWidth: 54, accent: '#4fd1c5', title: `Bedside Safety Check — ${p ? p.name : 'Patient'}` },
+    { yaw: 0, pitch: 32, angularWidth: 54, accent: '#4fd1c5', title: `Bedside Safety Check - ${p ? p.name : 'Patient'}` },
   ));
   addHotspot({ id: 'room', label: 'Back to room', kind: 'next', yaw: 0, pitch: -30, action: { type: 'room' } });
 }
@@ -243,25 +229,26 @@ function renderScene(broadcast = true) {
   if (state.sceneId === 'inspect' && !INSPECT_VIDEOS[state.inspect]) {
     state = { ...state, sceneId: restingScene(isComplete(state.ranking), state.pass), inspect: null };
   }
-  const sceneDef = getScene(state.sceneId);
+  const sceneId = renderedSceneId(state);
+  const sceneDef = getScene(sceneId);
   clearContent();
 
-  const src = state.sceneId === 'inspect' ? INSPECT_VIDEOS[state.inspect] : sceneDef.video?.src;
+  const src = sceneId === 'inspect' ? INSPECT_VIDEOS[state.inspect] : sceneDef.video?.src;
   if (src) {
     const target = encodeURI(src);
     if (!video.src.endsWith(target.split('/').pop())) { video.src = target; video.load(); }
-    video.loop = state.sceneId === 'inspect' ? true : !!sceneDef.video.loop;
+    video.loop = sceneId === 'inspect' ? true : !!sceneDef.video.loop;
     video.play().catch(() => {});
   }
   audio.setAmbient(!!sceneDef.ambientAudio);
 
-  if (sceneDef.type === 'challenge-rank') buildChallenge();
+  if (sceneDef.type === 'welcome') buildWelcome();
+  else if (sceneDef.type === 'challenge-rank') buildChallenge();
   else if (sceneDef.type === 'holding') buildReview();
   else if (sceneDef.type === 'score') buildScore();
   else if (sceneDef.type === 'inspect') buildInspect();
 
   buildOperatorBar(sceneDef);
-  syncClipOverlay();
   if (broadcast) sync.publish(serialize(state));
 }
 
@@ -298,44 +285,43 @@ function yawPitchDebugVector(yawDeg, pitchDeg) {
 function activate(action) {
   if (!action) return;
   switch (action.type) {
+    case 'start':
+      if (state.sceneId !== 'welcome') break;
+      setState({ sceneId: 'challenge', ranking: createRanking(), pending: null, pass: 1, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
+      break;
     case 'select':
       if (isComplete(state.ranking) || isPicked(state.ranking, action.patient)) break;
       setState({ ...state, pending: action.patient });       // selection is changeable until submit
       break;
     case 'submit': {
       if (!state.pending) break;
-      const ranking = recordPick(state.ranking, state.pending);   // lock — no undo
+      const ranking = recordPick(state.ranking, state.pending);   // lock - no undo
       // Baseline pass parks on the review interlude at 5/5; the scored pass goes to the score
       // scene, which opens unrevealed (the "review before answers" hold).
-      setState({ sceneId: restingScene(isComplete(ranking), state.pass), ranking, pending: null, pass: state.pass, revealed: false, clip: null, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
+      setState({ sceneId: restingScene(isComplete(ranking), state.pass), ranking, pending: null, pass: state.pass, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
     }
-    case 'advance':                                               // leave the review interlude → scored Challenge 2
+    case 'advance':                                               // leave the review interlude -> scored Challenge 2
       if (state.sceneId !== 'review') break;
-      setState({ sceneId: 'challenge', ranking: createRanking(), pending: null, pass: 2, revealed: false, clip: null, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
+      setState({ sceneId: 'challenge', ranking: createRanking(), pending: null, pass: 2, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
     case 'reveal':                                                // show the answer key on the score scene
       if (state.sceneId !== 'score' || state.revealed) break;
       setState({ ...state, revealed: true });
       break;
     case 'reset':                                                 // next group: back to a fresh baseline pass
-      setState({ sceneId: 'challenge', ranking: createRanking(), pending: null, pass: 1, revealed: false, clip: null, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
+      setState({ sceneId: START_SCENE, ranking: createRanking(), pending: null, pass: 1, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
     case 'inspect':                                              // enter bedside view; keep ranking
       if (!INSPECT_VIDEOS[action.patient]) break;                // guard: patient with no bedside proxy
-      // Each bedside starts at the default eye — moving to/between patients re-centres the head
-      // and closes any open review clip.
-      setState({ ...state, sceneId: 'inspect', inspect: action.patient, clip: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
+      // Each bedside starts at the default eye - moving to/between patients re-centres the head
+      setState({ ...state, sceneId: 'inspect', inspect: action.patient, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
     case 'room':                                                 // leave inspection; resume the current pass
       // Moving away from a patient view returns the head to default (matches the zoom reset).
-      setState({ ...state, sceneId: restingScene(isComplete(state.ranking), state.pass), inspect: null, clip: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
+      setState({ ...state, sceneId: restingScene(isComplete(state.ranking), state.pass), inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
-    case 'clip':                                                 // play/stop a patient's review clip overlay
-      if (action.patient && !infoVideoEmbedUrl(action.patient)) break;
-      setState({ ...state, clip: action.patient || null });
-      break;
-    case 'zoom': {                                               // magnifier — Inspection mode only
+    case 'zoom': {                                               // magnifier - Inspection mode only
       if (state.sceneId !== 'inspect') break;
       const zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Number(action.level) || 1));
       // The operator window centres the magnifier on wherever it is looking; the cylinder keeps
@@ -346,7 +332,7 @@ function activate(action) {
       setView({ ...state, zoom, focus });
       break;
     }
-    case 'head': {                                              // true perspective — viewer eye in metres
+    case 'head': {                                              // true perspective - viewer eye in metres
       // A view-only calibration tied to the current bedside: it sticks while that view stays up,
       // but any scene/patient change (inspect/room/submit/reset) re-centres it to the default eye.
       setView({ ...state, head: clampHead(action) });
@@ -420,38 +406,36 @@ function buildOperatorBar(sceneDef) {
   const title = document.createElement('span');
   title.className = 'ops-title';
   title.textContent = sceneDef.type === 'challenge-rank'
-    ? `${sceneDef.title} ${state.pass || 1} — Priority ${currentPriorityIndex(state.ranking)}/5`
+    ? `${sceneDef.title} ${state.pass || 1} - Priority ${currentPriorityIndex(state.ranking)}/5`
     : sceneDef.title;
   ops.appendChild(title);
 
   for (const h of hotspotSprites.map((s) => s.userData.hotspot)) {
-    const label = h.selected ? `✓ ${h.label}` : (h.kind === 'submit' ? `✅ ${h.label}` : h.label);
+    const label = h.selected ? `Selected ${h.label}` : h.label;
     ops.appendChild(button(label, () => activate(h.action), h.kind === 'submit' || h.kind === 'next'));
   }
 
-  // Inspection switcher — jump the cylinder to any patient's bedside, or back to the room.
+  // Inspection switcher - jump the cylinder to any patient's bedside, or back to the room.
   const inspectLabel = document.createElement('span');
-  inspectLabel.className = 'ops-title'; inspectLabel.style.marginLeft = '10px'; inspectLabel.textContent = '👁 Inspect:';
+  inspectLabel.className = 'ops-title'; inspectLabel.style.marginLeft = '10px'; inspectLabel.textContent = 'Inspect:';
   ops.appendChild(inspectLabel);
   for (const pid of INSPECT_PATIENT_IDS) {
     const active = state.sceneId === 'inspect' && state.inspect === pid;
-    ops.appendChild(button(active ? `✓ ${pid}` : pid, () => activate({ type: 'inspect', patient: pid }), active));
+    ops.appendChild(button(active ? `Selected ${pid}` : pid, () => activate({ type: 'inspect', patient: pid }), active));
   }
   if (state.sceneId === 'inspect') {
-    ops.appendChild(button('⬅ Room', () => activate({ type: 'room' }), true));
+    ops.appendChild(button('Back to room', () => activate({ type: 'room' }), true));
     const z = state.zoom || 1;
-    ops.appendChild(button('🔍 −', () => activate({ type: 'zoom', level: (state.zoom || 1) - 0.5 })));
+    ops.appendChild(button('-', () => activate({ type: 'zoom', level: (state.zoom || 1) - 0.5 })));
     const zlabel = document.createElement('span');
-    zlabel.className = 'ops-title'; zlabel.textContent = `${z.toFixed(1)}×`;
+    zlabel.className = 'ops-title'; zlabel.textContent = `${z.toFixed(1)}x`;
     ops.appendChild(zlabel);
-    ops.appendChild(button('🔍 +', () => activate({ type: 'zoom', level: (state.zoom || 1) + 0.5 })));
+    ops.appendChild(button('+', () => activate({ type: 'zoom', level: (state.zoom || 1) + 0.5 })));
     if (z > 1) ops.appendChild(button('Reset', () => activate({ type: 'zoom', level: 1 })));
   }
 
-  if (state.clip) ops.appendChild(button('⏹ Stop review video', () => activate({ type: 'clip', patient: null }), true));
-
   const spacer = document.createElement('span'); spacer.style.flex = '1'; ops.appendChild(spacer);
-  ops.appendChild(button(audio.isEnabled() ? '🔊 Audio' : '🔇 Muted', () => { audio.setEnabled(!audio.isEnabled()); buildOperatorBar(sceneDef); }));
+  ops.appendChild(button(audio.isEnabled() ? 'Audio' : 'Muted', () => { audio.setEnabled(!audio.isEnabled()); buildOperatorBar(sceneDef); }));
   ops.appendChild(button('Restart', () => activate({ type: 'reset' })));
   syncOpsVisibility();
 }
@@ -469,8 +453,8 @@ function updateDebugReadout() {
     `mode: ${IS_IGLOO ? 'igloo equirect' : 'preview'}`,
     `canvas: ${window.innerWidth}x${window.innerHeight}`,
     `aspect: ${(window.innerWidth / window.innerHeight).toFixed(3)} (target 2.000)`,
-    `fps: ${fpsEma ? fpsEma.toFixed(0) : '—'}`,
-    `gpu: ${GL_RENDERER}${software ? '  ⚠ SOFTWARE RENDERER — enable GPU accel' : ''}`,
+    `fps: ${fpsEma ? fpsEma.toFixed(0) : '-'}`,
+    `gpu: ${GL_RENDERER}${software ? '  WARNING SOFTWARE RENDERER - enable GPU accel' : ''}`,
     'effect: TruePerspective only',
   ].join('\n');
 }
@@ -505,7 +489,7 @@ function loop() {
     if (Math.abs(previewCam.fov - fov) > 0.01) { previewCam.fov = fov; previewCam.updateProjectionMatrix(); }
     const phi = THREE.MathUtils.degToRad(90 - lat);
     const theta = THREE.MathUtils.degToRad(lon);
-    // Physically move the eye, then look along the same direction — real parallax in the preview.
+    // Physically move the eye, then look along the same direction - real parallax in the preview.
     previewCam.position.set(eye.x, eye.y, eye.z);
     previewCam.lookAt(eye.x + Math.sin(phi) * Math.sin(theta), eye.y + Math.cos(phi), eye.z - Math.sin(phi) * Math.cos(theta));
     renderer.setRenderTarget(null);

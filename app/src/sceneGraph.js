@@ -1,4 +1,4 @@
-// sceneGraph.js — content model for the WebView experience.
+﻿// sceneGraph.js - content model for the WebView experience.
 //
 // Scope: (1) the scored prioritization challenge, and (2) a free-look bedside Inspection mode
 // (per-patient close-up 360 videos for spotting what's unsafe / out of place). The
@@ -11,7 +11,7 @@
 const VW = 'video/web/';   // Chromium-friendly H.264 proxies (resolves via the app/video junction)
 
 // --- Patients --------------------------------------------------------------------------
-// correctPriority: 1 = highest acuity / see first … 5 = lowest. Conditions are shown only
+// correctPriority: 1 = highest acuity / see first ... 5 = lowest. Conditions are shown only
 // on the score screen (the challenge itself must not reveal them).
 export const PATIENTS = Object.freeze({
   A: Object.freeze({ id: 'A', name: 'Patient A', condition: 'Back Surgery', correctPriority: 5 }),
@@ -23,7 +23,7 @@ export const PATIENTS = Object.freeze({
 
 export const PATIENT_IDS = Object.freeze(['A', 'B', 'C', 'D', 'E']);
 
-// Answer key, priority 1 → 5:  E, C, D, B, A.
+// Answer key, priority 1 -> 5:  E, C, D, B, A.
 export const CORRECT_ORDER = Object.freeze(['E', 'C', 'D', 'B', 'A']);
 
 // Where each patient hotspot sits in the room-static 360 video.
@@ -47,31 +47,21 @@ export const INSPECT_VIDEOS = Object.freeze({
 });
 export const INSPECT_PATIENT_IDS = Object.freeze(['A', 'B', 'C', 'D', 'E']);
 
-// Per-patient review/answer clips, played as a 2D YouTube overlay on the cylinder when the
-// facilitator taps "Play review on Igloo" during inspection (see controlProtocol `clip` command +
-// the overlay in main.js). YouTube can't texture the 360 sphere, so these are a flat iframe layer.
-// NOTE: requires internet on the cylinder PC, and embedding must be enabled on each video.
-export const INFO_VIDEO_IDS = Object.freeze({
-  A: 'ipO3U61hang',
-  B: 'Li2qtU0DQ7Y',
-  C: 'YlpS3ui62RM',
-  D: 'zfWz54T-Cq4',
-  E: 'Xdrs6ohVNso',
-});
-
-export function infoVideoEmbedUrl(patientId) {
-  const id = INFO_VIDEO_IDS[patientId];
-  return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1` : null;
-}
-
 // --- Scenes ----------------------------------------------------------------------------
-// The interactive challenge (run twice — baseline then scored, see challengeFlow.js), the
+// The interactive challenge (run twice - baseline then scored, see challengeFlow.js), the
 // review interlude between the two passes, the score reveal, and the bedside inspect mode.
 // Challenge hotspots are generated per-state in main.js (they depend on which patients are
 // still selectable and on the pending selection), so they are not listed statically here.
-export const START_SCENE = 'challenge';
+export const START_SCENE = 'welcome';
 
 export const SCENES = Object.freeze({
+  welcome: Object.freeze({
+    id: 'welcome',
+    title: 'Welcome',
+    type: 'welcome',
+    video: Object.freeze({ src: VIDEOS.room, loop: true }),
+    ambientAudio: true,
+  }),
   challenge: Object.freeze({
     id: 'challenge',
     title: 'Prioritization Challenge',
@@ -80,7 +70,7 @@ export const SCENES = Object.freeze({
     ambientAudio: true,
   }),
   // Interlude between the baseline Challenge 1 and the scored Challenge 2. The cylinder parks on
-  // the room while the facilitator runs the ICE-native review (answer clips + safety panels);
+  // the room while the facilitator runs the ICE-native review and safety-panel discussion;
   // the only control is "Start Challenge 2". See docs/adr/0008-two-challenge-flow.md.
   review: Object.freeze({
     id: 'review',

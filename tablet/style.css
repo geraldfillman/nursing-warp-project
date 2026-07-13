@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   color-scheme: light;
   --bg: #f6f7f9;
   --ink: #172033;
@@ -115,6 +115,43 @@ h1, h2 { margin: 0 0 14px; }
 .patient-button strong { display: block; font-size: 28px; }
 .patient-button span { display: block; font-weight: 800; margin: 8px 0; }
 .patient-button small { color: var(--muted); }
+.welcome-card {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.mini-card {
+  min-height: 120px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.mini-card strong,
+.mini-card span {
+  display: block;
+}
+.mini-card strong {
+  margin-bottom: 8px;
+  color: var(--blue);
+}
+.mini-card span {
+  color: var(--muted);
+  line-height: 1.4;
+}
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -293,6 +330,6 @@ h1, h2 { margin: 0 0 14px; }
   nav, .slots, .patient-grid { grid-template-columns: 1fr; }
   nav { display: grid; grid-template-columns: repeat(3, 1fr); }
   .patient-grid { display: grid; }
-  .finding-blanks { grid-template-columns: 1fr; }
+  .finding-blanks, .welcome-grid { grid-template-columns: 1fr; }
   .findings-head { flex-direction: column; align-items: stretch; }
 }

@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Dashboard - Patient Prioritization</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Nursing Simulation</p>
+        <h1>Patient Prioritization</h1>
+      </div>
+      <div id="connection" class="status warn">Connecting</div>
+    </header>
+
+    <section class="phase-band">
+      <span class="label">Current Phase</span>
+      <strong id="phaseTitle">Welcome</strong>
+      <p id="phaseText">First listen to the nursing note for all five patients. After that, use the reference document you receive before prioritizing.</p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>Team Goal</h2>
+        <p>Listen to the nursing note for all five patients, then use the reference document to discuss acuity and priorities.</p>
+      </article>
+      <article class="panel">
+        <h2>Priority Rule</h2>
+        <p>Priority 1 is the patient who needs attention first. Discuss as a team before each final submission.</p>
+      </article>
+      <article class="panel">
+        <h2>Safety Check</h2>
+        <p>During bedside inspection, look for what is unsafe, misplaced, missing, or clinically concerning.</p>
+      </article>
+    </section>
+
+    <section class="worksheet">
+      <div class="section-head">
+        <h2>Team Notes</h2>
+        <button id="clearNotes" type="button">Clear</button>
+      </div>
+      <textarea id="notes" rows="8" placeholder="Capture patient cues, safety findings, and your team's rationale..."></textarea>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

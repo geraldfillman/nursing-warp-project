@@ -1,4 +1,4 @@
-import os from 'node:os';
+﻿import os from 'node:os';
 import { createControlServer } from './src/controlServer.js';
 
 const port = Number(process.env.PORT || 8080);
@@ -14,7 +14,9 @@ function localAddresses() {
 server.listen(port, '0.0.0.0', () => {
   console.log(`Nursing Warp control server listening on http://localhost:${port}`);
   for (const address of localAddresses()) {
-    console.log(`Tablet URL: http://${address}:${port}/tablet/`);
-    console.log(`Igloo URL:  http://${address}:${port}/app/index.html?igloo=1`);
+    console.log(`Tablet URL:  http://${address}:${port}/tablet/`);
+    console.log(`Student URL: http://${address}:${port}/student/`);
+    console.log(`Instructor URL: http://${address}:${port}/instructor/`);
+    console.log(`Igloo URL:   http://${address}:${port}/app/index.html?igloo=1`);
   }
 });

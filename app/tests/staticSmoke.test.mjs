@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 
@@ -25,6 +25,10 @@ test('serves the tablet dashboard and Igloo WebView HTML', async () => {
     const igloo = await fetch(`${baseUrl}/app/index.html?igloo=1&debug=1`);
     assert.equal(igloo.status, 200);
     assert.match(await igloo.text(), /debug-readout/);
+
+    const instructor = await fetch(`${baseUrl}/instructor/`);
+    assert.equal(instructor.status, 200);
+    assert.match(await instructor.text(), /Instructor Dashboard/);
   });
 });
 
@@ -52,5 +56,9 @@ test('redirects bare directory routes to the trailing-slash form', async () => {
     const tablet = await fetch(`${baseUrl}/tablet`, { redirect: 'manual' });
     assert.equal(tablet.status, 301);
     assert.equal(tablet.headers.get('location'), '/tablet/');
+
+    const instructor = await fetch(`${baseUrl}/instructor`, { redirect: 'manual' });
+    assert.equal(instructor.status, 301);
+    assert.equal(instructor.headers.get('location'), '/instructor/');
   });
 });
