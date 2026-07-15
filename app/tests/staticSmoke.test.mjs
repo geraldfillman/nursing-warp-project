@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 
 import { createControlServer } from '../src/controlServer.js';
+import { SCENE_IMAGES, INSPECT_IMAGES } from '../src/sceneGraph.js';
 
 async function withServer(run) {
   const server = createControlServer({ rootDir: new URL('../..', import.meta.url) });
@@ -29,6 +30,20 @@ test('serves the tablet dashboard and Igloo WebView HTML', async () => {
     const instructor = await fetch(`${baseUrl}/instructor/`);
     assert.equal(instructor.status, 200);
     assert.match(await instructor.text(), /Instructor Dashboard/);
+  });
+});
+
+test('serves every Git-tracked equirectangular scene image', async () => {
+  await withServer(async (baseUrl) => {
+    const sources = [SCENE_IMAGES.room, ...Object.values(INSPECT_IMAGES)];
+
+    for (const src of sources) {
+      const asset = await fetch(new URL(`/app/${src}`, baseUrl));
+      assert.equal(asset.status, 200, `${src} must be served`);
+      assert.match(asset.headers.get('content-type') || '', /^image\/jpeg/);
+      const bytes = (await asset.arrayBuffer()).byteLength;
+      assert.ok(bytes > 100_000, `${src} must contain a full scene frame`);
+    }
   });
 });
 

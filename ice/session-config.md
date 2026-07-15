@@ -67,13 +67,10 @@ Fallbacks:
 ## 5. Tuning notes
 
 - **Patient hotspot placement:** the 5 patient angles live in `PATIENT_YAWS` (and `PATIENT_PITCH`)
-  in `app/src/sceneGraph.js`. Tune them to sit on the actual beds in `Room_Static_30s.mp4`, then
+  in `app/src/sceneGraph.js`. Tune them to sit on the beds in `room-prioritization.jpg`, then
   refresh the WebView.
 - **Answer key:** `CORRECT_ORDER` in `sceneGraph.js` = `['E','C','D','B','A']` (priority 1→5).
-- **Performance / proxies:** the source videos are huge (one ≈3.3 GB) and `Room Static 30s.mov`
-  is QuickTime (poor Chromium support). Generate fast H.264 proxies into `video/web/` with the
-  bundled ffmpeg — no system install needed:
-  `cd app && node scripts/make-proxies.mjs`  (or limit: `… opening room report`).
-  `opening` and `room` already point at proxies in `sceneGraph.js`; after transcoding the rest,
-  switch the remaining `VIDEOS` entries from `V + …` to `VW + …`. For the final high-res cylinder
-  build, raise quality in the script (`-crf 22`, drop the `scale` filter).
+- **Performance / stills:** the interactive room and patient inspections load Git-tracked 2:1
+  equirectangular JPEGs from `images/scenes/`; they do not decode looping video. Keep the room
+  frame at 8192 × 4096 and bedside frames at 3840 × 1920. Source videos and proxy scripts are
+  build-time inputs only.

@@ -23,12 +23,12 @@ Numbers in parentheses are the original WarpVR/ICE scene node IDs from the outli
 |---|---------------|-------------------|-------|--------|
 | 92 | Opening Scene / loop | `Opening_Loop_Scene.mp4` (360 splash) | **ICE** | ✅ asset exists, ICE-native |
 | 3 | Report to Students (handoff) | `Report_ToStudents_1.mp4` | **ICE** (+ Tablet ref `REPORT_VIDEO`) | ✅ exists |
-| 61 | Main Navigation Hub ("See patients / Start") | `Room Static 30s.mov` + patient hotspots | **WebView** (`challenge` room) | ✅ room + hotspots exist |
-| 63/10 | Patient A deep-dive | `Patient_A_Static.mp4` | **WebView** `inspect` | ✅ A built |
-| 64 | Patient B deep-dive | `Patient_B_Static.mp4` | **WebView** `inspect` | ✅ B built |
-| 65 | Patient C deep-dive | `Patient_C_Static.mp4` (from "Bright" capture) | **WebView** `inspect` | ✅ **built** (proxy generated, wired) |
-| 66 | Patient D deep-dive | `Patient_D_Static` | **WebView** `inspect` | ✅ D built |
-| 67 | Patient E deep-dive | `Patient_E_Static` | **WebView** `inspect` | ✅ E built |
+| 61 | Main Navigation Hub ("See patients / Start") | `room-prioritization.jpg` + patient hotspots | **WebView** (`challenge` room) | ✅ Git-tracked still + hotspots |
+| 63/10 | Patient A deep-dive | `patient-a-inspect.jpg` | **WebView** `inspect` | ✅ Git-tracked still |
+| 64 | Patient B deep-dive | `patient-b-inspect.jpg` | **WebView** `inspect` | ✅ Git-tracked still |
+| 65 | Patient C deep-dive | `patient-c-inspect.jpg` (from "Bright" capture) | **WebView** `inspect` | ✅ Git-tracked still |
+| 66 | Patient D deep-dive | `patient-d-inspect-vitals.jpg` | **WebView** `inspect` | ✅ still preserves visible vitals |
+| 67 | Patient E deep-dive | `patient-e-inspect.jpg` | **WebView** `inspect` | ✅ Git-tracked still |
 | — | **Challenge 1** (baseline, unscored) | room hold | **WebView** `challenge` pass 1 | ✅ **built (ADR 0008)** |
 | — | Former patient-info videos | `Patient A–E Info.mov` (5) | **Removed from WebView** | Removed from the tablet/cylinder web flow |
 | — | Environmental/Safety hazard panels | `Room Static 30s.mov` + 2D pop-ups (10 hazards) | **ICE** panels (+ Tablet `INFO_CARDS`) | 🟡 Tablet cards ✅; immersive panels = ICE |

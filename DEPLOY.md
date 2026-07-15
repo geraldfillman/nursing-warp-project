@@ -11,9 +11,9 @@ The runtime is just **Node.js + this folder** â€” no `npm install`, no inte
 - The control server (`app/server.mjs`) uses only Node built-ins and serves the Igloo, tablet, student, and instructor pages.
 - Three.js is **vendored** (`app/vendor/three.module.js`); `node_modules` is **not** needed
   at runtime (the `three` / `ffmpeg-static` npm deps are build-time only).
-- The web app serves one video â€” `video/web/Room_Static_30s_high.mp4`. The multi-GB source
-  videos and the opening/report/credits clips are **not** served by the app; ICE plays those
-  natively ([ADR 0001](docs/adr/0001-webview-owns-challenge-only.md)).
+- Interactive room and bedside backgrounds are Git-tracked JPEG stills in `images/scenes/`.
+  The original room/patient videos are build-time sources, not runtime dependencies. Linear
+  opening/report/credits clips remain ICE-native ([ADR 0001](docs/adr/0001-webview-owns-challenge-only.md)).
 
 > âš  **Do not** host this on GitHub Pages / Netlify / Live Server. Those are static-only and
 > can't serve `/command` `/state` `/events`, so tablet control dies silently. Offline venue +
@@ -21,8 +21,8 @@ The runtime is just **Node.js + this folder** â€” no `npm install`, no inte
 
 ## 1. One-time prep (on an online machine)
 
-1. Make sure the room proxy exists: `cd app && node scripts/make-proxies.mjs room`
-   (creates `video/web/Room_Static_30s_high.mp4`).
+1. Confirm the six Git-tracked equirectangular JPEGs exist in `images/scenes/`, including
+   `patient-d-inspect-vitals.jpg` with the vitals display visible.
 2. **Generate the content-hash manifest:** `node deploy/make-manifest.mjs` â€” records SHA-256 +
    size of the runtime-critical assets into `deploy/assets.manifest.json`. Re-run this every
    time you rebuild the bundle, so the hashes match what you ship.
@@ -40,7 +40,7 @@ The runtime is just **Node.js + this folder** â€” no `npm install`, no inte
    .\deploy\setup.ps1
    ```
    This (re)creates the asset junctions, **verifies every runtime asset against
-   `assets.manifest.json` (SHA-256)** â€” aborting if the room proxy or any file is missing or
+   `assets.manifest.json` (SHA-256)** â€” aborting if a scene still or any file is missing or
    truncated â€” then installs + starts the `NursingSim` service and prints the
    cylinder/tablet/student/instructor/diagnostic URLs.
 

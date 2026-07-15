@@ -4,11 +4,11 @@
 // two steps - click a patient to SELECT (pending), then SUBMIT to LOCK it. There are no second
 // attempts: a locked pick cannot be changed. After 5 locks, a score screen compares the answers
 // to the key (E, C, D, B, A). A free-look Inspection mode can swap the scene to any patient's
-// close-up 360 bedside video (spot what's unsafe) and return to the room with progress intact.
+// close-up 360 bedside still (spot what's unsafe) and return to the room with progress intact.
 // Igloo mode (?igloo=1) outputs equirect for the cylinder; the tablet drives it over the LAN.
 
 import * as THREE from 'three';
-import { SCENES, START_SCENE, getScene, PATIENTS, PATIENT_IDS, PATIENT_YAWS, PATIENT_PITCH, INSPECT_VIDEOS, INSPECT_PATIENT_IDS } from './sceneGraph.js';
+import { SCENES, START_SCENE, getScene, PATIENTS, PATIENT_IDS, PATIENT_YAWS, PATIENT_PITCH, INSPECT_IMAGES, INSPECT_PATIENT_IDS } from './sceneGraph.js';
 import { createRanking, recordPick, isComplete, isPicked, currentPriorityIndex, score } from './quiz.js';
 import { createAudio } from './audio.js';
 import { makeHotspotSprite, makeTextPlane, hitTest, SPHERE_RADIUS } from './hotspots.js';
@@ -21,7 +21,7 @@ import { clampHead, isHeadCentred, eyeMetresToScene } from './iglooPerspective.j
 const params = new URLSearchParams(location.search);
 const IS_IGLOO = params.get('igloo') === '1';
 const IS_DEBUG = params.get('debug') === '1';
-// Gain applied to the (dark) room video. MeshBasicMaterial multiplies the texture by `color`,
+// Gain applied to the (dark) room image. MeshBasicMaterial multiplies the texture by `color`,
 // so >1 lifts the midtones while highlights clamp. Tunable live on the cylinder with ?bright=1.5.
 const SCENE_BRIGHTNESS = Number(params.get('bright')) || 1.5;
 
@@ -46,17 +46,33 @@ const GL_RENDERER = readGlRenderer();
 
 const scene = new THREE.Scene();
 
-const video = document.createElement('video');
-video.crossOrigin = 'anonymous';
-video.playsInline = true;
-video.muted = true;            // unmuted on first user gesture (autoplay policy)
-video.preload = 'auto';
-const videoTexture = new THREE.VideoTexture(video);
-videoTexture.colorSpace = THREE.SRGBColorSpace;
+const textureLoader = new THREE.TextureLoader();
 const sphereGeo = new THREE.SphereGeometry(SPHERE_RADIUS, 96, 64);
 sphereGeo.scale(-1, 1, 1);
-const sphere = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ map: videoTexture, toneMapped: false, color: new THREE.Color().setScalar(SCENE_BRIGHTNESS) }));
+const sphereMaterial = new THREE.MeshBasicMaterial({ map: null, toneMapped: false, color: new THREE.Color().setScalar(SCENE_BRIGHTNESS) });
+const sphere = new THREE.Mesh(sphereGeo, sphereMaterial);
 scene.add(sphere);
+
+let requestedImageSrc = '';
+let imageLoadToken = 0;
+function loadSceneImage(src) {
+  const target = encodeURI(src);
+  if (target === requestedImageSrc) return;
+  requestedImageSrc = target;
+  const token = ++imageLoadToken;
+  textureLoader.load(target, (texture) => {
+    if (token !== imageLoadToken) { texture.dispose(); return; }
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const previous = sphereMaterial.map;
+    sphereMaterial.map = texture;
+    sphereMaterial.needsUpdate = true;
+    previous?.dispose?.();
+  }, undefined, (error) => {
+    if (token === imageLoadToken) requestedImageSrc = '';
+    console.error('Failed to load scene image', target, error);
+  });
+}
 
 const content = new THREE.Group();
 scene.add(content);
@@ -202,8 +218,8 @@ function buildScore() {
   addHotspot({ id: 'reset', label: 'Reset for next group', kind: 'next', yaw: 0, pitch: -22, action: { type: 'reset' } });
 }
 
-// Interlude between the baseline Challenge 1 and the scored Challenge 2. The room video keeps
-// looping; the only control starts the scored pass (the facilitator runs the ICE review first).
+// Interlude between the baseline Challenge 1 and the scored Challenge 2. The room still remains
+// visible; the only control starts the scored pass (the facilitator runs the ICE review first).
 function buildReview() {
   content.add(makeTextPlane(
     ['Your first ranking is locked in.', 'Review the patients, then start the scored challenge.'],
@@ -212,7 +228,7 @@ function buildReview() {
   addHotspot({ id: 'advance', label: 'Start Challenge 2 (scored)', kind: 'next', yaw: 0, pitch: -10, action: { type: 'advance' } });
 }
 
-// Free-look bedside inspection. The 360 video IS the content (look around to spot hazards), so
+// Free-look bedside inspection. The 360 still is the content (look around to spot hazards), so
 // the only overlays are a small prompt up high and a Back-to-room control down low, kept off
 // the horizon where the bed and equipment sit.
 function buildInspect() {
@@ -225,21 +241,16 @@ function buildInspect() {
 }
 
 function renderScene(broadcast = true) {
-  // Self-heal an inspection state that names a patient with no bedside video (e.g. C).
-  if (state.sceneId === 'inspect' && !INSPECT_VIDEOS[state.inspect]) {
+  // Self-heal an inspection state that names a patient with no bedside still.
+  if (state.sceneId === 'inspect' && !INSPECT_IMAGES[state.inspect]) {
     state = { ...state, sceneId: restingScene(isComplete(state.ranking), state.pass), inspect: null };
   }
   const sceneId = renderedSceneId(state);
   const sceneDef = getScene(sceneId);
   clearContent();
 
-  const src = sceneId === 'inspect' ? INSPECT_VIDEOS[state.inspect] : sceneDef.video?.src;
-  if (src) {
-    const target = encodeURI(src);
-    if (!video.src.endsWith(target.split('/').pop())) { video.src = target; video.load(); }
-    video.loop = sceneId === 'inspect' ? true : !!sceneDef.video.loop;
-    video.play().catch(() => {});
-  }
+  const src = sceneId === 'inspect' ? INSPECT_IMAGES[state.inspect] : sceneDef.image?.src;
+  if (src) loadSceneImage(src);
   audio.setAmbient(!!sceneDef.ambientAudio);
 
   if (sceneDef.type === 'welcome') buildWelcome();
@@ -313,7 +324,7 @@ function activate(action) {
       setState({ sceneId: START_SCENE, ranking: createRanking(), pending: null, pass: 1, revealed: false, inspect: null, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
     case 'inspect':                                              // enter bedside view; keep ranking
-      if (!INSPECT_VIDEOS[action.patient]) break;                // guard: patient with no bedside proxy
+      if (!INSPECT_IMAGES[action.patient]) break;                // guard: patient with no bedside still
       // Each bedside starts at the default eye - moving to/between patients re-centres the head
       setState({ ...state, sceneId: 'inspect', inspect: action.patient, zoom: 1, focus: { yaw: 0, pitch: 0 }, head: { x: 0, y: 0, z: 0 } });
       break;
@@ -362,8 +373,12 @@ function pointerDirection(clientX, clientY) {
   return raycaster.ray.direction.clone().normalize();
 }
 
-let unmuted = false;
-function unmuteOnce() { if (!unmuted) { unmuted = true; video.muted = false; video.play().catch(() => {}); } }
+let audioUnlocked = false;
+function unmuteOnce() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  audio.setAmbient(!!getScene(renderedSceneId(state)).ambientAudio);
+}
 
 // --- Preview drag-look (operator window only) -----------------------------------------
 // While magnifying an inspection, dragging also re-aims the shared magnifier: the operator's
