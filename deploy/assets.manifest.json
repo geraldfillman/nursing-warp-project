@@ -1,9 +1,29 @@
 {
   "version": 1,
   "assets": {
-    "video/web/Room_Static_30s_high.mp4": {
-      "sha256": "dc1976b7a60de590a0873efccf935fb68349d904ad82088dea47a49000c48675",
-      "bytes": 169640017
+    "images/scenes/room-prioritization.jpg": {
+      "sha256": "b3fae86612bbc090b854b6f7b9b5afdba418927bfb7cc3c276875027fd80f73b",
+      "bytes": 1278053
+    },
+    "images/scenes/patient-a-inspect.jpg": {
+      "sha256": "85085aa15f3e907fe8c0c1c293f268b4748694d7745390ca43304307b5fd0f32",
+      "bytes": 187225
+    },
+    "images/scenes/patient-b-inspect.jpg": {
+      "sha256": "6f6082e2c5833eac8a52d0939ed3c326e33869a04be689c47646c4e67568c0da",
+      "bytes": 199417
+    },
+    "images/scenes/patient-c-inspect.jpg": {
+      "sha256": "db631607ba82e3bcdd10a4912e806b94e3050446d2f733f10155dfd60cc4af04",
+      "bytes": 510179
+    },
+    "images/scenes/patient-d-inspect-vitals.jpg": {
+      "sha256": "0e6ae3ef843d58e2c6ddf08e162092a842a45eb3ba5eedde43af43cfd1f00601",
+      "bytes": 439390
+    },
+    "images/scenes/patient-e-inspect.jpg": {
+      "sha256": "6e0dfe02d82ee46ce93f4617af2fe94d85a2316a8c4dfd6af88688d83ec9f756",
+      "bytes": 438770
     },
     "app/vendor/three.module.js": {
       "sha256": "8acd07f8038b419c68744d1a94d24b26e3a203479b59640b08e557864ce928d6",
@@ -14,52 +34,52 @@
       "bytes": 2148
     },
     "app/server.mjs": {
-      "sha256": "b9676412e094ffaf7ad8f7cf3589d565edb8db162dad7e6371522c9243966647",
-      "bytes": 816
+      "sha256": "4618b9745f77ac82ca8d585dfdd599402b9cef25a57798f66d392f3cd103556c",
+      "bytes": 911
     },
     "app/src/controlProtocol.js": {
-      "sha256": "323c68b51fd7bb7f19093cef644a824222303f5e10111599f6db872962aec4f3",
-      "bytes": 4938
+      "sha256": "565523ae112a80bd85e8b0477b6493469ca39f941ca655ea8aa68349f595167b",
+      "bytes": 4935
     },
     "app/src/controlServer.js": {
-      "sha256": "58346cb665a22197b063fc6e9b14e242658e8cdfcc107ce4d890b12a132bbaf6",
-      "bytes": 4942
+      "sha256": "7031fa45a0ae23e34705d05449ff62f422c3a1144904f7d1a0dbe86e653d8785",
+      "bytes": 5178
     },
     "app/src/main.js": {
-      "sha256": "3d82b271ec17a1f13a4f7f9df75405512c4b983afa87ef31ccfb14940b92470f",
-      "bytes": 26794
+      "sha256": "4902349d7087f953c20cabcfae226c37a33c9fe1f53f61064bc7166da64b8bf5",
+      "bytes": 27077
     },
     "app/src/sceneGraph.js": {
-      "sha256": "40dfa22b39ebe05c833bfc1dc645a1f44c8c31421dc044b1b81ea484461cee3e",
-      "bytes": 4598
+      "sha256": "576462d422107d2c1ec7dea3f1c871c351dc0e2570226a35acc6f89c3929ee9c",
+      "bytes": 4537
     },
     "student/index.html": {
-      "sha256": "2b1d31fba2543174f98a44a4683c59df88f42703413e7d8fc825a7f0de44ae09",
-      "bytes": 1714
+      "sha256": "22dedf8fdb8792ac58f66342bdaecc3ed4607bab68641b8181899565b6c563a8",
+      "bytes": 1826
     },
     "student/style.css": {
-      "sha256": "d7f0fe55bb106783a9c4bb787eed635ceab6f466cc8f563ac63b9d391824808f",
-      "bytes": 2295
+      "sha256": "8d49c72e8be442ec90cc06323eb47ef74053f51a3f0f40901211aca5c8fa82f7",
+      "bytes": 2294
     },
     "student/app.js": {
-      "sha256": "9579ed83a613c4ddcc20501c63004418ed8b78fc37b31da7da9dafafcc9984a4",
-      "bytes": 2820
+      "sha256": "5b93268b0f0d2e32e6e1214ae8399c78bf0090c2b3cb39b7f9a63f47d0e13ee1",
+      "bytes": 2869
     },
     "tablet/index.html": {
       "sha256": "c8db6e826ddc0d7f21560dac379f851f85cc8a3c41d17367d7858286bdb8fc98",
       "bytes": 394
     },
     "tablet/app.js": {
-      "sha256": "856808d2dba8c3f8a231c73cc787ca68c7e7322a312313c8465b01c54cec61a0",
-      "bytes": 17248
+      "sha256": "4adbd038c297aefb0e39b5c8937ac6c12f1a2613d4b51a9a4c90fa8d348acaba",
+      "bytes": 17176
     },
     "tablet/style.css": {
-      "sha256": "524d9d76785c471ab96e905cf5972697a1ff1033a8ae459e3499b6d1137aa13c",
-      "bytes": 8360
+      "sha256": "bc73138eb080f6a73d173a8e7662c9853b1ce74b7b913f29ad659eb4159ccc2a",
+      "bytes": 8357
     },
     "tablet/data.js": {
-      "sha256": "9c287bd20e791c8f3ae89dac30aaf5ee0e9311d364caecd7119cb268cafa2a68",
-      "bytes": 3535
+      "sha256": "98ab495237c310b24abca7c3937deed10b9cc925200a36a8e49e2da55938e167",
+      "bytes": 3531
     }
   }
 }

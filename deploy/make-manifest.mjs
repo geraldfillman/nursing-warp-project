@@ -4,7 +4,7 @@
 //
 // Computes SHA-256 + byte size of the runtime-critical assets and writes
 // deploy/assets.manifest.json. setup.ps1 re-verifies these on the control PC, so a missing or
-// truncated file (usually the hand-copied room video proxy) fails the deploy loudly instead of
+// truncated scene image fails the deploy loudly instead of
 // surfacing as a black cylinder mid-session.
 
 import { createHash } from 'node:crypto';
@@ -14,11 +14,16 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// Relative to the project root. The big binaries (room video proxy + vendored Three.js) are the
-// ones most likely to be truncated or forgotten in a hand-assembled offline bundle; the
-// entrypoints confirm the bundle has the expected shape.
+// Relative to the project root. The scene stills and vendored Three.js are the assets most likely
+// to be truncated or forgotten in a hand-assembled offline bundle; the entrypoints confirm the
+// bundle has the expected shape.
 const ASSETS = [
-  'video/web/Room_Static_30s_high.mp4',
+  'images/scenes/room-prioritization.jpg',
+  'images/scenes/patient-a-inspect.jpg',
+  'images/scenes/patient-b-inspect.jpg',
+  'images/scenes/patient-c-inspect.jpg',
+  'images/scenes/patient-d-inspect-vitals.jpg',
+  'images/scenes/patient-e-inspect.jpg',
   'app/vendor/three.module.js',
   'app/index.html',
   'app/server.mjs',
@@ -54,7 +59,7 @@ for (const rel of ASSETS) {
 if (missing.length) {
   console.error('Cannot build manifest â€” missing asset(s):');
   for (const m of missing) console.error('  - ' + m);
-  console.error('Generate the room proxy first:  cd app && node scripts/make-proxies.mjs room');
+  console.error('Restore the missing Git-tracked scene image(s) before deploying.');
   process.exit(1);
 }
 
